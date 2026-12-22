@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "splash",
+  "description": "启动窗：仅展示版本并交接主窗口，无网络和配置权限",
+  "windows": [
+    "splash"
+  ],
+  "permissions": [
+    "core:default",
+    "allow-app-version",
+    "allow-complete-boot"
+  ]
+}

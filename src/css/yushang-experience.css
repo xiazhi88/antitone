@@ -1,0 +1,100 @@
+#setOverlay .yushang-experience {
+  padding: 6px 0 14px;
+  border: 0;
+  background: none;
+  min-width: 0;
+  max-width: 640px;
+  color: var(--tx, #e6e9ef);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 1.65;
+}
+#setOverlay:has(.yushang-experience.on) #cfgSave { visibility: hidden; }
+.yushang-experience h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.yushang-experience p { margin: 8px 0; color: var(--tx2, #adb9c9); }
+.yushang-experience .yushang-experience-intro { max-width: 38em; }
+.yushang-experience-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 18px 0 12px;
+  padding: 12px 14px;
+  background: var(--hull, #0d1320);
+  border-radius: 8px;
+}
+.yushang-experience .yushang-experience-state { flex: 1 1 13em; margin: 0; color: var(--tx, #e6e9ef); }
+.yushang-experience-choice .yushang-experience-actions:has(> button:not([hidden])) { display: flex; }
+.yushang-experience-choice .yushang-experience-actions { display: none; }
+.yushang-experience summary {
+  cursor: pointer;
+  padding: 8px 0;
+  min-height: 36px;
+  box-sizing: border-box;
+  color: var(--tx2, #adb9c9);
+  font-weight: 500;
+}
+.yushang-experience summary:hover, .yushang-experience details[open] > summary { color: var(--tx, #e6e9ef); }
+.yushang-experience-disclosure > summary { font-weight: 600; }
+.yushang-experience-group { margin-top: 4px; padding-inline-start: 12px; }
+.yushang-experience-receipts details { padding-inline-start: 10px; }
+.yushang-experience a { color: var(--cy, #8dc8fd); text-decoration: underline; }
+.yushang-experience [hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #setOverlay .yushang-experience.on { animation: none; }
+}
+.yushang-experience .yushang-experience-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 5px 16px;
+  margin: 10px 0;
+  padding-inline-start: 18px;
+}
+.yushang-experience pre {
+  white-space: pre-wrap;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  padding: 10px 12px;
+  margin: 6px 0 12px;
+  max-height: 220px;
+  overflow: auto;
+  background: var(--space, #080b13);
+  border-radius: 6px;
+}
+.yushang-experience-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.yushang-experience-actions button {
+  cursor: pointer;
+  border: 1px solid var(--line, #516171);
+  border-radius: 6px;
+  padding: 6px 12px;
+  min-height: 34px;
+  background: var(--float, #19202a);
+  color: var(--tx, #e6e9ef);
+  font: inherit;
+}
+.yushang-experience-actions button[hidden] { display: none; }
+.yushang-experience-actions button:disabled { opacity: .66; cursor: default; }
+.yushang-experience-choice button { border-color: transparent; text-align: start; }
+.yushang-experience-choice button:not(:disabled):hover { background: color-mix(in srgb, var(--float, #19202a) 82%, var(--tx, #e6e9ef)); }
+.yushang-experience-invite button:not(:disabled):hover { border-color: var(--cy, #72a9e8); }
+.yushang-experience :is(button, summary, a, pre):focus-visible,
+.yushang-experience-invite button:focus-visible { outline: 2px solid var(--cy, #72a9e8); outline-offset: 2px; }
+.yushang-experience-invite {
+  position: fixed;
+  inset-inline-end: 16px;
+  inset-block-end: 45px;
+  z-index: 22;
+  width: min(calc(100vw - 32px), 315px);
+  box-sizing: border-box;
+  border: 1px solid var(--line, #516171);
+  border-radius: 9px;
+  background: var(--float, #19202a);
+  color: var(--tx, #e6e9ef);
+  box-shadow: 0 6px 22px #0006;
+  padding: 12px;
+  font-size: 12px;
+}
+.yushang-experience-invite p { margin: 5px 0 10px; line-height: 1.5; color: var(--tx2, #adb9c9); }
+.yushang-experience-invite .yushang-experience-actions button { flex: 1 1 auto; }

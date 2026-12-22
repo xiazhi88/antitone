@@ -1,0 +1,37 @@
+[package]
+name = "pulse-selfhosted"
+version = "1.0.0"
+license-file = "../LICENSE.md"
+description = "Antitone PULSE - Desktop workspace for self-hosted financial news and event research"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+serde_json = "1"
+ring = "=0.17.14" # already locked via rustls; verify publisher signatures
+reqwest = { version = "0.12", features = ["stream", "gzip", "brotli", "deflate"] }  # 2026-10-03：东财偶发返回压缩体，未开解压时前端拿到乱码→当成空数据
+flate2 = "1"  # 未声明 Content-Encoding 的 gzip 响应体兜底解压
+futures-util = "0.3"
+encoding_rs = "0.8"
+url = "2"  # K11：原生网络命令的主机校验（reqwest 未 re-export url::Host）
+tauri-plugin-notification = "2"
+tokio = { version = "1", features = ["net", "sync", "time"] }  # 原生网络桥、状态及连接超时
+tokio-tungstenite = { version = "0.23", features = ["connect", "handshake", "rustls-tls-webpki-roots"] } # M4: wss 需要 TLS（原 default-features=false 无 TLS，wss 桥必失败）
+# 2026-09-23 修：rustls 0.23 要求显式选定 crypto provider，否则运行时报
+#   "Could not automatically determine the process-level CryptoProvider"
+# 并在 tokio worker 上 panic —— wss:// 桥直接挂掉（实测启动即可复现）。
+# tokio-tungstenite 的 rustls-tls-webpki-roots 只开 __rustls-tls / std，
+# 不带 provider，故这里显式补 ring 后端。
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials"] }
+
+[features]
+default = []

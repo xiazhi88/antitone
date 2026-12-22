@@ -1,0 +1,56 @@
+name: Antitone checks
+'on':
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: vars.ANTITONE_CI_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate and archive collector
+        run: |
+          python -B scripts/yushang-ci.py archive dist/collector.zip
+          python -B scripts/yushang-ci.py standalone dist/Antitone-collector.zip
+          python -B scripts/test-independent-delivery.py dist/Antitone-collector.zip
+          python -B scripts/test-yushang-official-boundary.py
+          python -B -m unittest discover -s collector -v
+      - name: Build and test web assets
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run sync
+          pnpm test
+          node scripts/test-yushang-selfhosted-http.mjs
+          node --check collector/yushang_admin.js
+          for suite in context updates services provider-primary astock market experience; do
+            node "scripts/test-yushang-${suite}.mjs"
+          done
+          for zone in Asia/Shanghai America/Los_Angeles; do
+            TZ="$zone" node scripts/test-calendar.mjs
+            TZ="$zone" node scripts/test-yushang-personal.mjs
+            TZ="$zone" node --test scripts/test-yushang-notify-*.mjs
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: collector-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3

@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "name": "中国新闻网财经",
+      "url": "https://www.chinanews.com.cn/rss/finance.xml"
+    },
+    {
+      "name": "HKEX News Releases",
+      "url": "https://www.hkex.com.hk/Services/RSS-Feeds/News-Releases?sc_lang=en"
+    },
+    {
+      "name": "Federal Reserve Monetary Policy",
+      "url": "https://www.federalreserve.gov/feeds/press_monetary.xml"
+    },
+    {
+      "name": "SEC Press Releases",
+      "url": "https://www.sec.gov/news/pressreleases.rss"
+    },
+    {
+      "name": "CNBC Markets",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+    },
+    {
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/feed/"
+    }
+  ]
+}

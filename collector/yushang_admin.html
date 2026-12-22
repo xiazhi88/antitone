@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>数据工作台 · Antitone</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23111114'/%3E%3Cg fill='none' stroke-width='5.2' stroke-linecap='round'%3E%3Cpath d='M29.7 18.06A15 15 0 1 0 39.6 45.3M32 33l13.5 14' stroke='%23f4f4f5'/%3E%3Cpath d='M36.1 18.9a15 15 0 0 1 9.84 12.8' stroke='%235ccfee'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/admin/yushang_admin.css">
+  <link rel="stylesheet" href="/admin/yushang_ai_ui.css">
+  <link rel="stylesheet" href="/admin/yushang_pool_ui.css">
+  <script defer src="/admin/yushang_ai_ui.js"></script>
+  <script defer src="/admin/yushang_pool_ui.js"></script>
+  <link rel="stylesheet" href="/admin/yushang_merchant.css">
+  <script defer src="/admin/yushang_admin.js"></script>
+  <script defer src="/admin/yushang_merchant.js"></script>
+</head>
+<body>
+  <svg class="yushang-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+    <symbol id="yushang-icon-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5m5 0a8 8 0 0 0-14-3M4 19v-5h5m-5 0a8 8 0 0 0 14 3"/></symbol>
+    <symbol id="yushang-icon-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+    <symbol id="yushang-icon-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m7 1v5H5V6h5"/></symbol>
+    <symbol id="yushang-icon-filters" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></symbol>
+    <symbol id="yushang-icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="yushang-icon-news" viewBox="0 0 24 24"><path d="M8 6h11M8 12h11M8 18h11M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+    <symbol id="yushang-icon-sources" viewBox="0 0 24 24"><path d="M5 17h.1M5 11a6 6 0 0 1 6 6M5 5a12 12 0 0 1 12 12"/></symbol>
+    <symbol id="yushang-icon-models" viewBox="0 0 24 24"><path d="M12 3c.8 5.2 3.8 8.2 9 9-5.2.8-8.2 3.8-9 9-.8-5.2-3.8-8.2-9-9 5.2-.8 8.2-3.8 9-9Z"/></symbol>
+    <symbol id="yushang-icon-system" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="4"/><path d="M9 9h6m-6 6h1"/></symbol>
+    <symbol id="yushang-icon-briefing" viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M9 8h6m-6 4h6m-6 4h3"/></symbol>
+    <symbol id="yushang-icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="yushang-icon-more" viewBox="0 0 24 24"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3"/></symbol>
+  </svg>
+  <a class="yushang-skip" href="#yushang-content">跳至主要内容</a>
+  <header class="yushang-header">
+    <a class="yushang-brand" href="#news" aria-label="Antitone 新闻时间线">
+      <svg class="yushang-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x=".5" y=".5" width="63" height="63" rx="18" fill="#111114" stroke="#303036"/>
+        <g stroke-width="5.2" stroke-linecap="round"><path d="M29.7 18.06A15 15 0 1 0 39.6 45.3M32 33l13.5 14" stroke="#f4f4f5"/><path d="M36.1 18.9a15 15 0 0 1 9.84 12.8" stroke="#5ccfee"/></g>
+      </svg>
+      <strong>ANTITONE</strong>
+    </a>
+    <nav aria-label="主导航" class="yushang-nav yushang-primary-nav">
+      <a href="#news" data-group="news" aria-current="true"><svg aria-hidden="true"><use href="#yushang-icon-news"/></svg>数据</a>
+      <a href="#sources" data-group="sources"><svg aria-hidden="true"><use href="#yushang-icon-sources"/></svg>采集</a>
+      <a href="#briefing" data-group="briefing" data-tab="briefing"><svg aria-hidden="true"><use href="#yushang-icon-briefing"/></svg>早午晚报</a>
+      <a href="#models" data-group="models"><svg aria-hidden="true"><use href="#yushang-icon-models"/></svg>AI 配置</a>
+      <a href="#system" data-group="system" aria-label="系统：备份、状态、API Key、服务商管理、移动推送与版本更新"><svg aria-hidden="true"><use href="#yushang-icon-system"/></svg>系统<span id="yushang-update-dot" class="yushang-update-dot" aria-hidden="true" hidden></span></a>
+    </nav>
+  </header>
+  <div class="yushang-workspace">
+    <div class="yushang-worktop">
+    <nav aria-label="数据页面" class="yushang-nav yushang-subnav" data-nav="news">
+      <a href="#news" data-tab="news" aria-current="page">新闻时间线</a>
+      <a href="#stats" data-tab="stats">统计</a>
+      <a href="#health" data-tab="health">数据健康</a>
+      <a href="#calendar" data-tab="calendar">财经日历</a>
+      <a href="#quotes" data-tab="quotes">行情查询</a>
+    </nav>
+    <nav aria-label="采集页面" class="yushang-nav yushang-subnav" data-nav="sources" hidden>
+      <a href="#sources" data-tab="sources">信息源</a>
+      <a href="#domestic" data-tab="domestic">国内源</a>
+      <a href="#jobs" data-tab="jobs">任务与日志</a>
+      <a href="#packs" data-tab="packs">信息源包</a>
+    </nav>
+    <nav aria-label="AI 页面" class="yushang-nav yushang-subnav" data-nav="models" hidden>
+      <a href="#models" data-tab="models">模型</a>
+      <a href="#prompts" data-tab="prompts">提示词</a>
+      <a href="#tasks" data-tab="tasks">标注任务</a>
+      <a href="#ailogs" data-tab="ailogs">AI 日志</a>
+    </nav>
+    <nav aria-label="系统页面" class="yushang-nav yushang-subnav" data-nav="system" hidden>
+      <a href="#system" data-tab="system">备份与状态</a>
+      <a href="#keys" data-tab="keys">API Key</a>
+      <a href="#merchant" data-tab="merchant">服务商管理</a>
+      <a href="#push" data-tab="push">移动推送</a>
+      <a href="#updates" data-tab="updates">版本更新</a>
+    </nav>
+    <div class="yushang-toolbar">
+      <div class="yushang-instance-status">
+        <span class="yushang-badge yushang-connection" id="yushang-connection" role="status">连接中</span>
+        <span class="yushang-instance-context" id="yushang-instance-context" aria-label="当前实例"></span>
+      </div>
+      <button type="button" class="yushang-button yushang-quiet" id="yushang-pause" disabled>暂停采集</button>
+      <button type="button" class="yushang-button yushang-quiet yushang-icon-button" id="yushang-refresh" aria-label="刷新状态" title="刷新状态"><svg aria-hidden="true"><use href="#yushang-icon-refresh"/></svg></button>
+    </div>
+    </div>
+  <main class="yushang-main" id="yushang-content" tabindex="-1">
+      <noscript><p class="yushang-alert">启用 JavaScript 后即可查询本机采集数据。</p></noscript>
+      <div id="yushang-banner" class="yushang-alert" role="alert" hidden></div>
+      <section data-panel="news" aria-labelledby="yushang-title-news">
+        <div class="yushang-page-heading"><h1 id="yushang-title-news">新闻时间线</h1></div>
+        <form id="yushang-news-form" class="yushang-news-filter" role="search" aria-label="筛选新闻">
+          <div class="yushang-filter-bar">
+            <label class="yushang-field yushang-search"><span class="yushang-sr">关键词</span><svg aria-hidden="true"><use href="#yushang-icon-search"/></svg><input name="q" type="search" maxlength="100" placeholder="搜索标题或摘要" autocomplete="off"></label>
+            <label class="yushang-field"><span class="yushang-sr">来源</span><input id="yushang-news-source" name="source" type="search" list="yushang-news-source-options" maxlength="160" placeholder="全部来源" autocomplete="off"><datalist id="yushang-news-source-options"></datalist></label>
+            <div class="yushang-filter-actions">
+              <button class="yushang-button yushang-primary" type="submit">搜索</button>
+              <button class="yushang-button yushang-filter-toggle" id="yushang-news-more" type="button" aria-haspopup="dialog" aria-controls="yushang-news-extra"><svg aria-hidden="true"><use href="#yushang-icon-filters"/></svg>更多筛选<span id="yushang-news-more-count" class="yushang-badge" hidden></span></button>
+            </div>
+          </div>
+        </form>
+        <div class="yushang-timeline-header"><div class="yushang-timeline-meta"><p id="yushang-news-status" role="status" tabindex="-1">正在读取本机报道…</p><span class="yushang-sr" id="yushang-news-filter-status"></span><button type="reset" form="yushang-news-form" class="yushang-button yushang-quiet yushang-inline-action" id="yushang-news-clear" hidden>清空筛选</button></div><div id="yushang-news-top-pages" class="yushang-pagination yushang-pagination-top" aria-label="顶部新闻分页" hidden><button type="button" id="yushang-news-top-prev" class="yushang-button yushang-quiet">上一页</button><span id="yushang-news-top-page"></span><button type="button" id="yushang-news-top-next" class="yushang-button yushang-quiet">下一页</button></div></div>
+        <div id="yushang-news-results" class="yushang-results yushang-timeline-results" aria-busy="true"></div>
+        <div id="yushang-news-pages" class="yushang-pagination" aria-label="新闻分页" hidden><button type="button" id="yushang-news-prev" class="yushang-button">上一页</button><span id="yushang-news-page" aria-live="polite"></span><button type="button" id="yushang-news-next" class="yushang-button">下一页</button></div>
+      </section>
+      <section data-panel="stats" aria-labelledby="yushang-title-stats" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-stats">采集统计</h1><span class="yushang-caption">北京时间</span></div>
+        <div class="yushang-metrics" id="yushang-stats-metrics"></div>
+        <section class="yushang-panel yushang-block" aria-labelledby="yushang-hour-heading"><div class="yushang-section-heading"><h2 id="yushang-hour-heading">近 24 个整点时段</h2></div><div id="yushang-stats-hours"></div></section>
+        <section class="yushang-panel yushang-block" aria-labelledby="yushang-source-stats-heading"><div class="yushang-section-heading"><h2 id="yushang-source-stats-heading">来源分布</h2></div><div id="yushang-stats-sources"></div></section>
+      </section>
+      <section data-panel="health" aria-labelledby="yushang-title-health" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-health">数据健康</h1><span class="yushang-caption">北京时间</span></div>
+        <div class="yushang-metrics" id="yushang-health-metrics"></div>
+        <section class="yushang-panel yushang-block" aria-labelledby="yushang-health-heading"><div class="yushang-section-heading"><h2 id="yushang-health-heading">来源新鲜度</h2><label class="yushang-field"><span class="yushang-sr">筛选来源健康状态</span><select id="yushang-health-filter"><option value="all">全部来源</option><option value="attention">需关注</option></select></label></div><div id="yushang-health"></div></section>
+      </section>
+      <section data-panel="calendar" aria-labelledby="yushang-title-calendar" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-calendar">财经日历</h1></div>
+        <form id="yushang-calendar-form" class="yushang-query yushang-calendar-query">
+          <label class="yushang-field">市场<select name="market"><option value="cn">中国</option><option value="global">全球宏观</option><option value="hk">香港</option><option value="us">美国</option><option value="">全部市场</option></select></label>
+          <label class="yushang-field">事件分类<select name="calendar_category"><option value="">全部分类</option><option value="macro">宏观</option><option value="holiday">休市</option><option value="equity">新股</option><option value="unlock">限售解禁</option><option value="earnings">财报</option></select></label>
+          <button class="yushang-button yushang-primary" type="submit">加载日历</button>
+        </form>
+        <div id="yushang-calendar-results" class="yushang-results" aria-live="polite"></div>
+      </section>
+      <section data-panel="sources" aria-labelledby="yushang-title-sources" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-sources">信息源</h1><button type="button" class="yushang-button yushang-primary yushang-state-action" id="yushang-add-source" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#yushang-icon-plus"/></svg>添加来源</button></div>
+        <div class="yushang-controls yushang-source-toolbar"><label class="yushang-field yushang-search"><span class="yushang-sr">筛选来源</span><svg aria-hidden="true"><use href="#yushang-icon-search"/></svg><input id="yushang-source-filter" type="search" placeholder="搜索名称、网址或类型" autocomplete="off"></label></div>
+        <p class="yushang-caption yushang-share-note" data-yushang-shared-note hidden>来源配置在个人与服务商视图同步生效，默认不向客户提供。</p>
+        <div id="yushang-sources"><p class="yushang-empty">正在读取信息源…</p></div>
+      </section>
+      <section data-panel="domestic" aria-labelledby="yushang-title-domestic" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-domestic">国内源</h1></div>
+        <div class="yushang-controls yushang-source-toolbar"><label class="yushang-field yushang-search"><span class="yushang-sr">筛选国内源</span><svg aria-hidden="true"><use href="#yushang-icon-search"/></svg><input id="yushang-domestic-filter" type="search" placeholder="搜索名称或网址" autocomplete="off"></label></div>
+        <p class="yushang-caption yushang-share-note" data-yushang-shared-note hidden>来源配置在个人与服务商视图同步生效，默认不向客户提供。</p>
+        <div id="yushang-domestic"><p class="yushang-empty">正在读取国内源…</p></div>
+      </section>
+      <section data-panel="jobs" aria-labelledby="yushang-title-jobs" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-jobs">采集任务与日志</h1><span class="yushang-caption">北京时间</span></div>
+        <section class="yushang-panel" aria-labelledby="yushang-jobs-heading"><div class="yushang-section-heading"><h2 id="yushang-jobs-heading">来源任务</h2><span id="yushang-scheduler" hidden></span></div><div id="yushang-jobs"><p class="yushang-empty">正在读取任务…</p></div></section>
+        <section class="yushang-panel yushang-block" aria-labelledby="yushang-log-heading"><div class="yushang-section-heading"><h2 id="yushang-log-heading">最近日志</h2><label class="yushang-field"><span class="yushang-sr">筛选日志状态</span><select id="yushang-log-filter"><option value="all">全部状态</option><option value="error">仅失败</option></select></label></div><div id="yushang-logs"><p class="yushang-empty">正在读取日志…</p></div></section>
+      </section>
+      <section data-panel="packs" aria-labelledby="yushang-title-packs" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-packs">信息源包</h1><div class="yushang-actions"><button type="button" id="yushang-export-pack" class="yushang-button yushang-quiet yushang-state-action" disabled>导出公开 RSS</button><button type="button" id="yushang-open-pack" class="yushang-button yushang-primary yushang-state-action" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#yushang-icon-plus"/></svg>导入源包</button></div></div>
+        <p class="yushang-caption yushang-share-note" data-yushang-shared-note hidden>源包变更在两个视图同步生效。展开已安装的包，可逐源设置客户可见范围。</p>
+        <section class="yushang-panel" aria-labelledby="yushang-installed-heading"><div class="yushang-section-heading"><h2 id="yushang-installed-heading">已安装</h2></div><div id="yushang-installed"><p class="yushang-empty">正在读取已安装包…</p></div></section>
+      </section>
+      <section id="yushang-merchant" data-panel="merchant" aria-label="服务商管理" hidden></section>
+      <section data-panel="quotes" aria-labelledby="yushang-title-quotes" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-quotes">行情查询</h1></div>
+        <form id="yushang-quotes-form" class="yushang-query"><label class="yushang-field">证券代码（逗号分隔，最多 50 个）<input id="yushang-quotes-query" required type="text" placeholder="sh600519，sz300750" autocomplete="off"></label><button class="yushang-button yushang-primary" type="submit">查询行情</button></form>
+        <div id="yushang-quotes-results" class="yushang-results" aria-live="polite"></div>
+      </section>
+      <section data-panel="briefing" aria-labelledby="yushang-title-briefing" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-briefing">早午晚报</h1><span class="yushang-caption">北京时间 · Asia/Shanghai</span></div>
+        <p class="yushang-manage-note">早报看隔夜线索，午报看半场变化，晚报做盘后复盘。每期只显示一份简报，以模型返回的中文 Markdown 原文为正文，不做正文校验。后台保留本次全部输入新闻，不做逐段引用；事实准确性请结合原始资料自行判断。已有记录仅在出现「重新生成」时可整期重做。</p>
+        <p class="yushang-caption yushang-manage-status" id="yushang-briefing-status" role="status"></p>
+        <p class="yushang-alert yushang-manage-error" id="yushang-briefing-error" role="alert" hidden></p>
+        <section class="yushang-panel" aria-labelledby="yushang-briefing-schedule">
+          <div class="yushang-section-heading"><h2 id="yushang-briefing-schedule">生成计划</h2></div>
+          <div id="yushang-briefing-plans" class="yushang-briefing-plans"></div>
+          <p id="yushang-briefing-close-state" class="yushang-caption" hidden></p>
+        </section>
+        <section class="yushang-panel yushang-block" aria-labelledby="yushang-briefing-history-heading">
+          <div class="yushang-section-heading"><h2 id="yushang-briefing-history-heading">简报记录</h2><label class="yushang-field"><span class="yushang-sr">筛选简报类型</span><select id="yushang-briefing-filter"><option value="">全部简报</option><option value="premarket">早报</option><option value="midday">午报</option><option value="postmarket">晚报</option></select></label></div>
+          <div id="yushang-briefing-history"><p class="yushang-empty">正在读取简报记录…</p></div>
+        </section>
+      </section>
+      <section data-panel="system" aria-labelledby="yushang-title-system" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-system">备份与状态</h1><div class="yushang-actions"><span class="yushang-caption yushang-protocol" id="yushang-protocol"></span><button class="yushang-button yushang-quiet" id="yushang-author-entry" type="button" aria-haspopup="dialog" aria-controls="yushang-author-dialog">关于作者</button></div></div>
+        <div class="yushang-pack-grid"><section class="yushang-panel" aria-labelledby="yushang-state-heading"><div class="yushang-section-heading"><h2 id="yushang-state-heading">实例状态</h2><div class="yushang-actions"><a href="#keys">管理 API Key</a><a href="/docs" target="_blank" rel="noopener">API 文档 ↗</a></div></div><div id="yushang-instance"><p class="yushang-empty">正在读取实例状态…</p></div></section><section class="yushang-panel" aria-labelledby="yushang-backup-heading"><div class="yushang-section-heading"><h2 id="yushang-backup-heading">数据库备份</h2></div><button type="button" class="yushang-button yushang-primary yushang-state-action" id="yushang-backup" disabled>创建本机备份</button><div id="yushang-backup-result" class="yushang-results" aria-live="polite"></div></section></div>
+      </section>
+      <section data-panel="keys" aria-labelledby="yushang-title-keys" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-keys">API Key 管理</h1><button type="button" class="yushang-button yushang-primary" id="yushang-key-add" aria-haspopup="dialog" aria-controls="yushang-key-dialog" disabled><svg aria-hidden="true"><use href="#yushang-icon-plus"/></svg>新建 API Key</button></div>
+        <div class="yushang-manage-note yushang-access-note">
+          <div class="yushang-actions"><span class="yushang-badge" id="yushang-key-lan">读取接入状态中</span><a href="/docs" target="_blank" rel="noopener">API 文档 ↗</a></div>
+          <p>管理仅限本机。HTTP 明文传输数据和密钥，公网建议使用 HTTPS。所有 <code>/v1</code> 请求通过 <code>X-API-Key</code> 请求头传入 Key。这里创建的是数据访问 Key，不是 AI 模型 Key。</p>
+        </div>
+        <p class="yushang-caption yushang-manage-status" id="yushang-keys-status" role="status"></p>
+        <p class="yushang-alert yushang-manage-error" id="yushang-keys-error" role="alert" hidden></p>
+        <section class="yushang-panel" aria-labelledby="yushang-key-list-heading">
+          <div class="yushang-section-heading"><h2 id="yushang-key-list-heading" tabindex="-1">访问密钥</h2><span class="yushang-caption">仅显示前缀 · 时间为北京时间</span></div>
+          <div id="yushang-key-list"></div>
+        </section>
+      </section>
+      <section data-panel="push" aria-labelledby="yushang-title-push" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-push">移动推送</h1><div class="yushang-actions">
+          <button type="button" class="yushang-button" id="yushang-push-test" aria-haspopup="dialog" aria-controls="yushang-manage-confirm" disabled>测试通道</button>
+          <button type="button" class="yushang-button yushang-primary" id="yushang-push-edit" aria-haspopup="dialog" aria-controls="yushang-push-dialog" disabled>推送设置</button>
+        </div></div>
+        <div class="yushang-manage-note yushang-access-note">
+          <div class="yushang-actions"><span class="yushang-badge" id="yushang-push-enabled-status">正在读取设置…</span><span class="yushang-caption" id="yushang-push-channel"></span></div>
+          <p class="yushang-caption" id="yushang-push-summary" hidden></p>
+          <p>这里设置公共群机器人，不发送个人持仓。要订阅市场简报或个人提醒，请在桌面端打开「设置 → 个人推送」。</p>
+        </div>
+        <p class="yushang-caption yushang-manage-status" id="yushang-push-status" role="status"></p>
+        <p class="yushang-alert yushang-manage-error" id="yushang-push-error" role="alert" hidden></p>
+        <section class="yushang-panel" aria-labelledby="yushang-push-history-heading">
+          <div class="yushang-section-heading"><h2 id="yushang-push-history-heading" tabindex="-1">推送历史</h2><span class="yushang-caption">北京时间</span></div>
+          <div id="yushang-push-history"><p class="yushang-empty">正在读取推送历史…</p></div>
+        </section>
+      </section>
+      <section data-panel="updates" aria-labelledby="yushang-title-updates" hidden>
+        <div class="yushang-page-heading"><h1 id="yushang-title-updates">版本更新</h1><div class="yushang-actions">
+          <button type="button" class="yushang-button yushang-primary" id="yushang-updates-check" disabled><svg aria-hidden="true"><use href="#yushang-icon-refresh"/></svg>检查发布</button>
+          <button type="button" class="yushang-button yushang-primary" id="yushang-updates-reload" hidden>刷新页面</button>
+        </div></div>
+        <p class="yushang-note yushang-update-intro">在采集端统一管理软件更新。桌面端只接收当前连接的采集端已放行的版本；检查或升级失败不会放行新版本。</p>
+        <div class="yushang-update-overview">
+          <section class="yushang-manage-card yushang-update-card" aria-labelledby="yushang-updates-current-heading">
+            <div class="yushang-manage-row"><h2 id="yushang-updates-current-heading">当前实例</h2><span class="yushang-badge" id="yushang-updates-mode" hidden></span></div>
+            <dl class="yushang-update-facts">
+              <div><dt>采集端</dt><dd class="yushang-mono" id="yushang-updates-current">—</dd></div>
+              <div><dt>已放行桌面</dt><dd class="yushang-mono" id="yushang-updates-active">—</dd></div>
+            </dl>
+            <p class="yushang-caption" id="yushang-updates-checked">上次检查：—</p>
+          </section>
+          <section class="yushang-manage-card yushang-update-card" aria-labelledby="yushang-updates-release-heading">
+            <div class="yushang-manage-row"><h2 id="yushang-updates-release-heading">发布状态</h2><span class="yushang-badge" id="yushang-updates-state">正在读取…</span></div>
+            <div id="yushang-updates-candidate" hidden></div>
+            <p class="yushang-update-status" id="yushang-updates-status" role="status" tabindex="-1"></p>
+            <p class="yushang-caption" id="yushang-updates-message" hidden></p>
+            <div class="yushang-actions" id="yushang-updates-actions" hidden>
+              <button type="button" class="yushang-button" id="yushang-updates-notes" aria-haspopup="dialog" aria-controls="yushang-updates-dialog">查看发布说明</button>
+            </div>
+          </section>
+        </div>
+        <p class="yushang-alert yushang-manage-error" id="yushang-updates-error" role="alert" hidden></p>
+        <section class="yushang-panel yushang-block" aria-labelledby="yushang-updates-history-heading">
+          <div class="yushang-section-heading"><h2 id="yushang-updates-history-heading">更新记录</h2><span class="yushang-caption">北京时间</span></div>
+          <div id="yushang-updates-history"><p class="yushang-empty">正在读取更新记录…</p></div>
+        </section>
+      </section>
+      <section data-panel="ai" aria-label="AI 标注管理" hidden><div id="yushang-ai-root"></div></section>
+  </main>
+  </div>
+  <dialog class="yushang-dialog yushang-author-dialog" id="yushang-author-dialog" aria-labelledby="yushang-author-title">
+    <header class="yushang-author-head">
+      <div><h2 id="yushang-author-title">关于作者</h2><p class="yushang-author-name">xiazhi88</p></div>
+      <button class="yushang-button yushang-quiet" id="yushang-author-close" type="button" autofocus>关闭</button>
+    </header>
+    <div class="yushang-author-project">
+      <p id="yushang-author-repo" class="yushang-author-value" dir="ltr">https://github.com/xiazhi88/antitone</p>
+      <p class="yushang-author-note">个人及企业内部自用免费。对外托管、换牌分发或转售请先通过下方邮箱申请书面授权。</p>
+      <div class="yushang-actions yushang-author-actions">
+        <a class="yushang-button yushang-author-github" href="https://github.com/xiazhi88/antitone" target="_blank" rel="noopener noreferrer">打开 GitHub ↗</a>
+        <button class="yushang-button yushang-quiet" type="button" data-yushang-author-copy="author-repo" aria-label="复制仓库链接">复制链接</button>
+      </div>
+    </div>
+    <dl class="yushang-author-contacts">
+      <div><dt>官网</dt><dd id="yushang-author-site" class="yushang-author-value" dir="ltr">https://antione.cc/</dd><dd><a class="yushang-button yushang-quiet" href="https://antione.cc/" target="_blank" rel="noopener noreferrer">访问 ↗</a></dd></div>
+      <div><dt>微信</dt><dd id="yushang-author-wechat" class="yushang-author-value" dir="ltr">lmyc11223344</dd><dd><button class="yushang-button yushang-quiet" type="button" data-yushang-author-copy="author-wechat" aria-label="复制微信号">复制</button></dd></div>
+      <div><dt>QQ</dt><dd id="yushang-author-qq" class="yushang-author-value" dir="ltr">912479431</dd><dd><button class="yushang-button yushang-quiet" type="button" data-yushang-author-copy="author-qq" aria-label="复制 QQ 号">复制</button></dd></div>
+      <div><dt>邮箱</dt><dd id="yushang-author-email" class="yushang-author-value" dir="ltr">xiazhi888@hotmail.com</dd><dd><button class="yushang-button yushang-quiet" type="button" data-yushang-author-copy="author-email" aria-label="复制邮箱">复制</button></dd></div>
+    </dl>
+    <p id="yushang-author-status" class="yushang-author-status" role="status"></p>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-news-extra" aria-labelledby="yushang-news-extra-title">
+    <div class="yushang-dialog-heading"><h2 id="yushang-news-extra-title">筛选报道</h2><form method="dialog"><button type="submit" class="yushang-button yushang-quiet yushang-icon-button" aria-label="关闭筛选"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></form></div>
+    <form id="yushang-news-extra-form" class="yushang-form">
+      <div class="yushang-field-pair" id="yushang-news-basic-fields">
+        <label class="yushang-field">市场<select name="market" autofocus><option value="">全部市场</option><option value="market.cn_equity">A 股</option><option value="market.hk_equity">港股</option><option value="market.us_equity">美股</option></select></label>
+        <label class="yushang-field">股票代码<input name="ticker" maxlength="64" placeholder="如 600519" autocomplete="off"></label>
+        <label class="yushang-field">语言<select name="lang"><option value="">全部语言</option><option value="zh">中文</option><option value="en">英文</option><option value="unknown">未知</option></select></label>
+        <label class="yushang-field" id="yushang-news-sector-field"><span id="yushang-news-sector-label">行业</span><input name="sector" type="search" list="yushang-news-sector-options" maxlength="80" placeholder="如 半导体" autocomplete="off"><datalist id="yushang-news-sector-options"></datalist></label>
+        <label class="yushang-field" id="yushang-news-annotation-field">AI 标注<select name="annotated"><option value="">全部状态</option><option value="yes">已标注</option><option value="no">未标注</option></select></label>
+      </div>
+      <fieldset class="yushang-news-classification-fields" id="yushang-news-classification-fields" hidden disabled>
+        <legend>分类与质量</legend>
+        <div class="yushang-field-pair" id="yushang-news-taxonomy-fields">
+          <label class="yushang-field">主题<input name="topic" type="search" list="yushang-news-topic-options" maxlength="80" placeholder="如 宏观经济" autocomplete="off"><datalist id="yushang-news-topic-options"></datalist></label>
+          <label class="yushang-field">题材<input name="theme" type="search" list="yushang-news-theme-options" maxlength="80" placeholder="如 算力" autocomplete="off"><datalist id="yushang-news-theme-options"></datalist></label>
+          <label class="yushang-field">事件类型<input name="event_type" type="search" list="yushang-news-event-options" maxlength="80" placeholder="如 定期财报" autocomplete="off"><datalist id="yushang-news-event-options"></datalist></label>
+          <label class="yushang-field">分类状态<select name="classification_status"><option value="">全部状态</option><option value="classified">已分类</option><option value="unclassified">待归类</option><option value="non_finance">非财经</option><option value="unannotated">未标注</option></select></label>
+          <label class="yushang-field">最低重要度<select name="min_importance"><option value="">不限</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label>
+        </div>
+        <p class="yushang-note" id="yushang-news-taxonomy-note" role="status" hidden></p>
+      </fieldset>
+      <div class="yushang-form-actions yushang-news-filter-footer">
+        <label class="yushang-check"><input name="originals" type="checkbox" value="1">每个事件仅看一条</label>
+        <button type="submit" class="yushang-button yushang-primary">应用筛选</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-pack-dialog" aria-labelledby="yushang-pack-title">
+    <div class="yushang-dialog-heading"><h2 id="yushang-pack-title">导入信息源包</h2><form method="dialog"><button type="submit" class="yushang-button yushang-quiet yushang-icon-button" aria-label="关闭导入"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></form></div>
+    <form id="yushang-pack-form" class="yushang-form">
+      <label class="yushang-field">JSON 文件<input type="file" id="yushang-pack-file" accept=".json,application/json"></label>
+      <label class="yushang-field">或粘贴 JSON<textarea id="yushang-pack-text" rows="6" required spellcheck="false"></textarea></label>
+      <p id="yushang-pack-error" class="yushang-alert" role="alert" hidden></p>
+      <div class="yushang-form-actions"><button type="submit" class="yushang-button yushang-state-action" disabled>预览变更</button></div>
+    </form>
+    <div id="yushang-pack-preview" class="yushang-pack-preview" aria-live="polite"></div>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-source-detail-dialog" aria-labelledby="yushang-source-detail-title">
+    <div class="yushang-dialog-heading"><h2 id="yushang-source-detail-title">来源详情</h2><form method="dialog"><button type="submit" class="yushang-button yushang-quiet yushang-icon-button" aria-label="关闭来源详情"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></form></div>
+    <div id="yushang-source-detail-content"></div>
+    <p class="yushang-alert" id="yushang-source-detail-error" role="alert" hidden></p>
+    <div class="yushang-form-actions" id="yushang-source-detail-actions"></div>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-source-dialog" aria-labelledby="yushang-source-title">
+    <form id="yushang-source-form" class="yushang-form">
+      <div class="yushang-dialog-heading"><h2 id="yushang-source-title">编辑来源</h2><button type="button" class="yushang-button yushang-quiet yushang-icon-button" id="yushang-source-close" aria-label="关闭编辑"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></div>
+      <label class="yushang-field">名称<input type="text" id="yushang-source-name" maxlength="120" required></label>
+      <label class="yushang-field"><span id="yushang-source-constraints">公开 HTTPS 订阅网址</span><input type="url" id="yushang-source-url" required></label>
+      <div id="yushang-source-adapter-fields"><label class="yushang-field">订阅格式<select id="yushang-source-adapter"><option value="rss">RSS / Atom</option><option value="json">JSON 字段映射</option></select></label></div>
+      <fieldset id="yushang-source-mapping" class="yushang-mapping" hidden disabled><legend>JSON 字段路径</legend>
+        <label class="yushang-field">条目数组<input data-mapping="items_path" placeholder="data.items 或 $" spellcheck="false"></label>
+        <label class="yushang-field">标题<input data-mapping="title_field" placeholder="title" required spellcheck="false"></label>
+        <label class="yushang-field">原文链接<input data-mapping="link_field" placeholder="url" required spellcheck="false"></label>
+        <label class="yushang-field">发布时间<input data-mapping="published_field" placeholder="published_at" required spellcheck="false"></label>
+        <label class="yushang-field">摘要 / 正文（选填）<input data-mapping="body_field" placeholder="summary" spellcheck="false"></label>
+        <label class="yushang-field">作者（选填）<input data-mapping="author_field" placeholder="author.name" spellcheck="false"></label>
+        <label class="yushang-field">无时区日期的 UTC 偏移（选填）<input data-mapping="naive_tz_offset_hours" type="number" min="-12" max="14" step="any" placeholder="例如 8"></label>
+
+      </fieldset>
+      <div class="yushang-field-pair"><label class="yushang-field"><span>采集间隔<span id="yushang-source-minimum"></span></span><input type="number" id="yushang-source-period" min="1" step="1" required></label><label class="yushang-check"><input type="checkbox" id="yushang-source-enabled">启用此来源</label></div>
+      <details class="yushang-disclosure" id="yushang-source-options"><summary>其他设置</summary><div class="yushang-field-pair"><label class="yushang-field">分类<input type="text" id="yushang-source-category" maxlength="40" placeholder="例如 宏观"></label><label class="yushang-field" id="yushang-source-lang-field">内容语言<select id="yushang-source-lang"><option value="auto">自动 / 未知</option><option value="zh">中文</option><option value="en">英文</option></select></label></div></details>
+      <div id="yushang-probe-result" aria-live="polite"></div>
+      <p class="yushang-caption" data-yushang-shared-note hidden>保存会同时更新个人与服务商视图的来源配置。</p>
+      <p class="yushang-alert" id="yushang-source-error" role="alert" hidden></p>
+      <div class="yushang-form-actions"><div class="yushang-actions" id="yushang-probe"><button type="button" class="yushang-button" id="yushang-probe-run">试抓</button><span class="yushang-caption">访问来源，不入库</span></div><button class="yushang-button yushang-primary" type="submit" id="yushang-save-source">保存来源</button></div>
+    </form>
+  </dialog>
+  <dialog class="yushang-dialog yushang-story-dialog" id="yushang-story-dialog" aria-labelledby="yushang-story-title">
+    <div class="yushang-dialog-heading"><h2 id="yushang-story-title">事件详情</h2><form method="dialog"><button type="submit" class="yushang-button yushang-quiet yushang-icon-button" aria-label="关闭事件详情"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></form></div><div id="yushang-story-content" aria-live="polite"></div>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-briefing-dialog" aria-labelledby="yushang-briefing-dialog-title">
+    <form id="yushang-briefing-form" class="yushang-form">
+      <div class="yushang-dialog-heading"><h2 id="yushang-briefing-dialog-title">简报配置</h2><button type="button" class="yushang-button yushang-quiet yushang-icon-button" id="yushang-briefing-close" aria-label="关闭简报配置"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></div>
+      <p class="yushang-note">仅修改此时段的定时计划。生成时会向所选模型服务商发送相关报道与行情，可能多次计费。简报不受本机非简报日预算限制，也不占用该预算。研究阶段的工具请求仍用 JSON；正式稿由提示词驱动，无固定结构，不要求 JSON。提示词要求不罗列证据、不发出交易指令。</p>
+      <div class="yushang-field-pair">
+        <label class="yushang-field">定时生成时间（北京时间）<input id="yushang-briefing-time" type="time" required autofocus></label>
+        <label class="yushang-check"><input id="yushang-briefing-enabled" type="checkbox">启用自动生成</label>
+      </div>
+      <label class="yushang-field">生成模型<select id="yushang-briefing-model" aria-describedby="yushang-briefing-model-note"><option value="">继承新闻标注模型</option></select></label>
+      <p class="yushang-note" id="yushang-briefing-model-note"></p>
+      <label class="yushang-field">提示词<textarea id="yushang-briefing-prompt" rows="6" spellcheck="false" required></textarea></label>
+      <p class="yushang-alert" id="yushang-briefing-dialog-error" role="alert" hidden></p>
+      <div class="yushang-form-actions yushang-management-footer"><button type="button" class="yushang-button yushang-quiet" id="yushang-briefing-discard" hidden>放弃未保存修改</button><button class="yushang-button yushang-primary" id="yushang-briefing-save" type="submit" aria-haspopup="dialog">保存配置</button></div>
+    </form>
+  </dialog>
+  <dialog class="yushang-dialog yushang-briefing-retry-dialog" id="yushang-briefing-retry-dialog" aria-labelledby="yushang-briefing-retry-title" aria-describedby="yushang-briefing-retry-date yushang-briefing-retry-cost yushang-briefing-retry-note">
+    <form id="yushang-briefing-retry-form" class="yushang-form">
+      <div class="yushang-dialog-heading"><h2 id="yushang-briefing-retry-title">重新生成简报？</h2><p class="yushang-caption" id="yushang-briefing-retry-date"></p></div>
+      <p id="yushang-briefing-retry-cost"></p>
+      <div class="yushang-briefing-retry-facts">
+        <p id="yushang-briefing-retry-cutoff"></p>
+        <label class="yushang-check" id="yushang-briefing-retry-supplement-label" hidden><input id="yushang-briefing-retry-supplement" type="checkbox"><span id="yushang-briefing-retry-supplement-text"></span></label>
+      </div>
+      <p class="yushang-note" id="yushang-briefing-retry-note">不推送。新稿归档成功才替换当前正文；失败则保留原稿。回执未知时请核对记录，避免重复提交。</p>
+      <p class="yushang-alert" id="yushang-briefing-retry-error" role="alert" hidden></p>
+      <div class="yushang-form-actions"><button type="button" id="yushang-briefing-retry-cancel" class="yushang-button yushang-quiet" autofocus>取消</button><button type="submit" id="yushang-briefing-retry-submit" class="yushang-button yushang-primary">确认重新生成</button></div>
+    </form>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-key-dialog" aria-labelledby="yushang-key-dialog-title">
+    <div class="yushang-dialog-heading"><h2 id="yushang-key-dialog-title">新建 API Key</h2><button type="button" class="yushang-button yushang-quiet yushang-icon-button" id="yushang-key-close" aria-label="关闭 API Key 弹窗"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></div>
+    <form id="yushang-key-form" class="yushang-form" autocomplete="off">
+      <label class="yushang-field">用途名称<input type="text" id="yushang-key-name" required autofocus placeholder="例如：客厅电脑"></label>
+      <label class="yushang-field">访问权限<select id="yushang-key-scope" aria-describedby="yushang-key-scope-note"><option value="read">只读（推荐）</option><option value="write">读写（含预警写入）</option></select></label>
+      <p class="yushang-note" id="yushang-key-scope-note">只读适合查看数据；确需管理预警规则时才选读写。</p>
+      <p class="yushang-alert" id="yushang-key-dialog-error" role="alert" hidden></p>
+      <div class="yushang-form-actions"><button type="submit" id="yushang-key-create" class="yushang-button yushang-primary">创建 Key</button></div>
+    </form>
+    <div id="yushang-key-reveal" class="yushang-form" hidden>
+      <p class="yushang-note">完整 Key 仅在此显示一次。请复制到可信位置；关闭后只能看到前缀。</p>
+      <label class="yushang-field">完整 API Key<input class="yushang-mono" id="yushang-key-secret" type="text" readonly autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="yushang-caption" id="yushang-key-copy-status" role="status"></p>
+      <div class="yushang-form-actions"><button type="button" id="yushang-key-finish" class="yushang-button yushang-quiet">完成</button><button type="button" id="yushang-key-copy" class="yushang-button yushang-primary">复制 Key</button></div>
+    </div>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-push-dialog" aria-labelledby="yushang-push-dialog-title">
+    <form id="yushang-push-form" class="yushang-form" autocomplete="off" novalidate>
+      <div class="yushang-dialog-heading"><h2 id="yushang-push-dialog-title">推送设置</h2><button type="button" class="yushang-button yushang-quiet yushang-icon-button" id="yushang-push-close" aria-label="关闭推送设置"><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></div>
+      <div class="yushang-field-pair">
+        <label class="yushang-field">机器人平台<select id="yushang-push-platform" autofocus><option value="wecom">企业微信</option><option value="feishu">飞书</option><option value="dingtalk">钉钉</option><option value="custom">自定义 Webhook</option></select></label>
+        <label class="yushang-check"><input type="checkbox" id="yushang-push-enabled">启用自动推送</label>
+      </div>
+      <div class="yushang-push-address" id="yushang-push-address">
+        <label class="yushang-field">Webhook 地址<input id="yushang-push-url" type="password" inputmode="url" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-describedby="yushang-push-url-hint"></label>
+        <p class="yushang-note" id="yushang-push-url-hint"></p>
+        <div class="yushang-actions yushang-push-address-actions">
+          <label class="yushang-check" id="yushang-push-remember-label"><input type="checkbox" id="yushang-push-remember">用系统凭据库保存新地址</label>
+          <label class="yushang-check" id="yushang-push-clear-label" hidden><input type="checkbox" id="yushang-push-clear">清除地址并关闭自动推送</label>
+        </div>
+      </div>
+      <p class="yushang-note" id="yushang-push-env"></p>
+      <fieldset class="yushang-push-kinds" id="yushang-push-kinds">
+        <legend>推送分类</legend>
+        <label class="yushang-check"><input type="checkbox" value="premarket">早报</label>
+        <label class="yushang-check"><input type="checkbox" value="midday">午报</label>
+        <label class="yushang-check"><input type="checkbox" value="postmarket">晚报</label>
+        <label class="yushang-check"><input type="checkbox" value="alert">重大情报</label>
+        <label class="yushang-check"><input type="checkbox" value="theme">题材异动</label>
+        <label class="yushang-check"><input type="checkbox" value="calendar">重要日历</label>
+        <label class="yushang-check"><input type="checkbox" value="sentiment">市场情绪</label>
+        <label class="yushang-check"><input type="checkbox" value="ops">运行通知</label>
+        <label class="yushang-check"><input type="checkbox" value="update" aria-describedby="yushang-push-update-hint">软件更新</label>
+        <p class="yushang-note yushang-push-update-hint" id="yushang-push-update-hint">勾选后，仅在采集端发现可信版本时通知管理员。</p>
+      </fieldset>
+      <fieldset class="yushang-push-kinds yushang-push-hours" aria-describedby="yushang-push-hours-hint">
+        <legend>推送时段 · 北京时间</legend>
+        <div class="yushang-field-pair">
+          <label class="yushang-field">开始<input type="time" id="yushang-push-start" required></label>
+          <label class="yushang-field">结束<input type="time" id="yushang-push-end" required></label>
+        </div>
+        <p class="yushang-note" id="yushang-push-hours-hint">结束早于开始表示跨午夜；相等为全天。时段外不补发。</p>
+      </fieldset>
+      <p class="yushang-alert" id="yushang-push-dialog-error" role="alert" hidden></p>
+      <div class="yushang-form-actions"><button type="submit" class="yushang-button yushang-primary" id="yushang-push-save" aria-haspopup="dialog" disabled>保存设置</button></div>
+    </form>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-updates-dialog" aria-labelledby="yushang-updates-dialog-title">
+    <div class="yushang-form">
+      <div class="yushang-dialog-heading"><h2 id="yushang-updates-dialog-title">发布说明</h2><form method="dialog"><button type="submit" class="yushang-button yushang-quiet yushang-icon-button" aria-label="关闭发布说明" autofocus><svg aria-hidden="true"><use href="#yushang-icon-close"/></svg></button></form></div>
+      <div id="yushang-updates-detail"></div>
+      <p class="yushang-update-notes" id="yushang-updates-notes-text"></p>
+      <p class="yushang-note" id="yushang-updates-action-note"></p>
+      <div class="yushang-form-actions" id="yushang-updates-dialog-actions" hidden><button type="button" class="yushang-button yushang-primary" id="yushang-updates-apply" aria-haspopup="dialog" aria-controls="yushang-manage-confirm" disabled>更新</button></div>
+    </div>
+  </dialog>
+  <dialog class="yushang-dialog" id="yushang-manage-confirm" aria-labelledby="yushang-manage-confirm-title" aria-describedby="yushang-manage-confirm-text">
+    <form id="yushang-manage-confirm-form" class="yushang-form">
+      <div class="yushang-dialog-heading"><h2 id="yushang-manage-confirm-title">确认操作</h2></div>
+      <p id="yushang-manage-confirm-text"></p>
+      <label class="yushang-check yushang-share-consent" id="yushang-source-share-consent-label" hidden><input type="checkbox" id="yushang-source-share-consent" disabled>我确认有权向客户分发此源内容。</label>
+      <div class="yushang-form-actions"><button type="button" class="yushang-button" id="yushang-manage-confirm-cancel" autofocus>取消</button><button type="submit" class="yushang-button yushang-primary" id="yushang-manage-confirm-submit">确认</button></div>
+    </form>
+  </dialog>
+  <div id="yushang-notices" class="yushang-notices" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

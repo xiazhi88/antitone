@@ -1,0 +1,24 @@
+/* The market lives inside the existing collector settings and reuses its theme tokens. */
+#yushangMarketList .yushang-market-intro{margin:4px 0 12px;max-width:60ch}
+.yushang-market-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.yushang-market-actions .yushang-service-button{text-decoration:none;max-width:100%;white-space:normal;text-align:center}
+.yushang-market-actions .yushang-service-button:focus-visible,.yushang-market-contact:focus-visible{outline:2px solid var(--cy);outline-offset:2px;border-radius:6px}
+.yushang-market-actions [hidden],#yushangMarketList [hidden]{display:none!important}
+#yushangMarketList .yushang-provider-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}
+#yushangMarketList .yushang-provider-row .yushang-market-actions{justify-content:flex-end}
+.yushang-market-identity{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;unicode-bidi:isolate}
+.yushang-market-service-name{color:var(--tx);font-size:14px;line-height:1.4}
+.yushang-market-provider-name,.yushang-market-service-meta{color:var(--tx2);font-size:11.5px;line-height:1.5}
+.yushang-market-current{padding:12px 14px;margin-top:12px;border-radius:10px;background:var(--space);border:1px solid var(--line2);overflow-wrap:anywhere}
+.yushang-market-current-title{margin:0;color:var(--tx);font-size:14px;line-height:1.45;unicode-bidi:isolate}
+.yushang-market-current .yushang-market-actions,#yushangProviderActive .yushang-market-actions{margin-top:9px}
+.yushang-market-actions[data-status="conflict"] button[id^="yushangProviderTakeover"]{color:var(--cy);border-color:var(--cy)}
+#yushangMarketList .yushang-market-join{margin:15px 0 0;overflow-wrap:anywhere}
+.yushang-market-contact{color:var(--cy);user-select:text;-webkit-user-select:text}
+.yushang-market-feedback{margin:6px 0 0}
+.yushang-market-feedback:empty{display:none}
+@media(max-width:730px){
+  #yushangMarketList .yushang-provider-row{grid-template-columns:minmax(0,1fr)}
+  #yushangMarketList .yushang-provider-row .yushang-market-actions{justify-content:flex-start}
+}
+@media(max-width:430px){.yushang-market-actions .yushang-service-button{min-height:44px}}

@@ -1,0 +1,113 @@
+[data-tab="merchant"][hidden], [data-tab="keys"][hidden], .yushang-merchant-mode[hidden], #yushang-merchant[hidden] { display: none !important; }
+.yushang-merchant-mode { padding-block: 10px; }
+#yushang-merchant .yushang-merchant-body { min-width: 0; }
+#yushang-merchant .yushang-merchant-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#yushang-merchant .yushang-merchant-feedback:not(:empty) { margin: -8px 0 14px; }
+#yushang-merchant .yushang-merchant-feedback:empty { display: none; }
+#yushang-merchant .yushang-merchant-feedback[data-disconnected] { color: var(--yushang-attention); }
+#yushang-merchant .yushang-merchant-entry { max-width: 42rem; }
+#yushang-merchant .yushang-merchant-entry h2 { margin-bottom: 8px; font-size: 17px; }
+#yushang-merchant .yushang-merchant-entry p { color: var(--yushang-muted); line-height: 1.7; }
+#yushang-merchant .yushang-merchant-entry .yushang-alert { margin-top: 12px; color: var(--yushang-danger); }
+#yushang-merchant .yushang-merchant-entry .yushang-merchant-ops { margin-block: 17px 18px; gap: 10px; }
+#yushang-merchant .yushang-merchant-summary { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; padding: 8px; margin-bottom: 22px; border-radius: var(--yushang-dialog-radius); background: var(--yushang-hull); }
+#yushang-merchant .yushang-merchant-summary .yushang-button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 8px clamp(8px, 1.5vw, 17px); text-align: left; white-space: normal; }
+#yushang-merchant .yushang-merchant-summary span { color: var(--yushang-muted); font-size: 12px; }
+#yushang-merchant .yushang-merchant-summary strong { color: var(--yushang-ink); font-family: var(--yushang-mono); font-variant-numeric: tabular-nums; font-size: clamp(18px, 2vw, 24px); font-weight: 620; line-height: 1.35; overflow-wrap: anywhere; }
+#yushang-merchant .yushang-merchant-summary [aria-pressed="true"] { background: var(--yushang-raised); }
+#yushang-merchant .yushang-merchant-summary [data-stat="expiring"] strong { color: var(--yushang-attention); }
+#yushang-merchant .yushang-merchant-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+#yushang-merchant .yushang-merchant-toolbar { flex: 1 1 420px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; min-width: 0; }
+#yushang-merchant .yushang-merchant-toolbar .yushang-field:has(input) { flex: 1 1 165px; max-width: 300px; }
+#yushang-merchant .yushang-merchant-toolbar .yushang-field:has(select) { flex: 0 1 120px; }
+#yushang-merchant .yushang-merchant-tools > .yushang-merchant-ops { margin-inline-start: auto; }
+#yushang-merchant .yushang-merchant-tools-menu { position: relative; }
+#yushang-merchant .yushang-merchant-tools-menu > summary { display: flex; list-style: none; }
+#yushang-merchant .yushang-merchant-tools-menu > summary::-webkit-details-marker { display: none; }
+#yushang-merchant .yushang-merchant-tools-menu > summary::after { content: ''; width: 6px; height: 6px; margin: -3px 2px 0 4px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+#yushang-merchant .yushang-merchant-tools-menu[open] > div { position: absolute; z-index: 1; inset: calc(100% + 5px) 0 auto auto; display: grid; min-width: 116px; padding: 5px; border-radius: var(--yushang-control-radius); background: var(--yushang-raised); box-shadow: 0 8px 30px #0008; }
+#yushang-merchant .yushang-merchant-tools-menu button { justify-content: flex-start; color: var(--yushang-ink); }
+#yushang-merchant .yushang-merchant-tools-menu button:hover:not(:disabled) { background: var(--yushang-float); }
+#yushang-merchant .yushang-merchant-scroll { min-width: 0; }
+#yushang-merchant table { border-collapse: separate; border-spacing: 0 3px; width: 100%; text-align: start; }
+#yushang-merchant :is(th, td) { text-align: start; padding: 8px clamp(7px, 1vw, 14px); vertical-align: middle; }
+#yushang-merchant th { color: var(--yushang-muted); font-size: 12px; font-weight: 540; }
+#yushang-merchant td { font-size: 13px; overflow-wrap: anywhere; }
+#yushang-merchant tbody tr { background: var(--yushang-hull); }
+#yushang-merchant .yushang-merchant-customer-list tbody tr:hover { background: var(--yushang-float); }
+#yushang-merchant td:first-child { border-start-start-radius: 10px; border-end-start-radius: 10px; }
+#yushang-merchant td:last-child { border-start-end-radius: 10px; border-end-end-radius: 10px; }
+#yushang-merchant .yushang-merchant-cell-caption { display: none; }
+#yushang-merchant .yushang-merchant-cell-stack { display: grid; gap: 3px; }
+#yushang-merchant .yushang-merchant-date { font-variant-numeric: tabular-nums; }
+#yushang-merchant .yushang-merchant-customer-list td:first-child { width: 24%; }
+#yushang-merchant .yushang-merchant-customer-link { justify-content: flex-start; max-width: 100%; min-height: 34px; padding: 0; text-align: left; font-weight: 650; white-space: normal; overflow-wrap: anywhere; background: none; border-color: transparent; color: var(--yushang-ink); }
+#yushang-merchant .yushang-merchant-customer-link:hover { color: var(--yushang-cyan); background: none; border-color: transparent; }
+#yushang-merchant .yushang-merchant-renew { color: var(--yushang-cyan); min-height: 34px; padding: 3px 8px; }
+#yushang-merchant .yushang-merchant-page { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 7px 14px; margin-top: 10px; }
+#yushang-merchant .yushang-merchant-dialog { width: min(570px, calc(100vw - 24px)); overflow-wrap: anywhere; }
+#yushang-merchant .yushang-merchant-dialog > h2 { margin-bottom: 10px; font-size: 20px; line-height: 1.35; }
+#yushang-merchant .yushang-merchant-dialog > :is(p,.yushang-field) { margin-block: 8px; }
+#yushang-merchant .yushang-merchant-dialog > .yushang-merchant-ops { justify-content: flex-end; margin-top: 15px; }
+#yushang-merchant .yushang-merchant-form { display: grid; gap: 12px; }
+#yushang-merchant .yushang-merchant-form > .yushang-merchant-ops { justify-content: flex-end; margin-top: 4px; }
+#yushang-merchant .yushang-merchant-form .yushang-check { display: flex; justify-content: flex-start; }
+#yushang-merchant .yushang-merchant-form input[type="checkbox"] { width: 16px; height: 16px; min-height: auto; accent-color: var(--yushang-cyan); }
+#yushang-merchant .yushang-merchant-form-error { color: var(--yushang-danger); }
+#yushang-merchant .yushang-merchant-form-error:empty { display: none; }
+#yushang-merchant .yushang-merchant-plan-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+#yushang-merchant .yushang-merchant-plan-heading h3 small { display: block; font-weight: 400; }
+#yushang-merchant .yushang-merchant-plan-list { display: grid; gap: 8px; }
+#yushang-merchant .yushang-merchant-plan-card, #yushang-merchant .yushang-merchant-entitlements { padding: 10px 12px; border-radius: var(--yushang-control-radius); background: var(--yushang-hull); min-width: 0; }
+#yushang-merchant .yushang-merchant-plan-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+#yushang-merchant .yushang-merchant-plan-facts li { display: grid; gap: 1px; }
+#yushang-merchant .yushang-merchant-plan-facts span { color: var(--yushang-muted); font-size: 12px; }
+#yushang-merchant .yushang-merchant-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; }
+#yushang-merchant .yushang-merchant-facts .yushang-data-line { grid-template-columns: minmax(0,1fr); gap: 2px; padding: 5px 0; }
+#yushang-merchant .yushang-merchant-detail-section { margin-block: 14px; }
+#yushang-merchant .yushang-merchant-detail-section h3 { font-size: 14px; }
+#yushang-merchant .yushang-merchant-detail-more > summary { width: fit-content; color: var(--yushang-muted); cursor: pointer; padding: 4px 0; }
+#yushang-merchant .yushang-merchant-dialog code, #yushang-merchant-issued-key { font-family: var(--yushang-mono); }
+#yushang-merchant .yushang-merchant-dialog tr { background: var(--yushang-hull); }
+/* Sharing is a separate permission, not the source's collection status. */
+.yushang-share-note { margin: -9px 0 14px; }
+.yushang-source-share.yushang-button { justify-content: flex-start; gap: 7px; min-height: 38px; max-width: 100%; padding: 4px 6px; font-size: 12px; text-align: start; white-space: normal; }
+.yushang-source-share[aria-checked="true"] { color: var(--yushang-cyan); }
+.yushang-source-share[data-blocked="true"] { opacity: 1; color: var(--yushang-muted); }
+.yushang-source-share-label { display: grid; line-height: 1.4; }
+.yushang-source-share-label small { font-size: 11px; color: var(--yushang-soft); }
+.yushang-source-share-track { flex: none; position: relative; inline-size: 28px; block-size: 16px; border: 1px solid var(--yushang-soft); border-radius: 999px; background: var(--yushang-raised); }
+.yushang-source-share-track::before { content: ''; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--yushang-muted); }
+.yushang-source-share[aria-checked="true"] .yushang-source-share-track { border-color: var(--yushang-cyan); background: var(--yushang-cyan-faint); }
+.yushang-source-share[aria-checked="true"] .yushang-source-share-track::before { inset-inline-start: auto; inset-inline-end: 3px; background: var(--yushang-cyan); }
+.yushang-share-consent { min-height: 44px; color: var(--yushang-ink); }
+#yushang-manage-confirm-text { overflow-wrap: anywhere; }
+#yushang-installed > .yushang-list > .yushang-share-pack { max-width: 48rem; }
+#yushang-installed .yushang-pack-members > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; max-width: none; padding: 4px 0; border-top: 1px solid var(--yushang-line); border-radius: 0; }
+#yushang-installed .yushang-pack-members { margin-top: 10px; }
+.yushang-pack-members > li > span { min-width: 0; }
+#yushang-merchant .yushang-merchant-sharing { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; margin: 0 0 14px; padding: 8px 12px; color: var(--yushang-muted); background: var(--yushang-hull); border-inline-start: 2px solid var(--yushang-cyan); border-radius: 0 var(--yushang-control-radius) var(--yushang-control-radius) 0; font-size: 12px; }
+#yushang-merchant .yushang-merchant-sharing[data-empty="true"] { border-inline-start-color: var(--yushang-attention); }
+@media (max-width: 760px) {
+  #yushang-merchant .yushang-merchant-summary { grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 14px; }
+  #yushang-merchant .yushang-merchant-customer-list table { display: block; }
+  #yushang-merchant .yushang-merchant-customer-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #yushang-merchant .yushang-merchant-customer-list tbody { display: grid; gap: 7px; }
+  #yushang-merchant .yushang-merchant-customer-list tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 14px; padding: 10px 13px; border-radius: var(--yushang-control-radius); }
+  #yushang-merchant .yushang-merchant-customer-list td { padding: 0; min-width: 0; }
+  #yushang-merchant .yushang-merchant-customer-list td:first-child { width: auto; }
+  #yushang-merchant .yushang-merchant-customer-list td:last-child { justify-self: start; align-self: end; }
+  #yushang-merchant .yushang-merchant-customer-list td:nth-child(3) { grid-column: 1 / -1; }
+  #yushang-merchant .yushang-merchant-customer-list td:nth-child(n + 3):nth-child(-n + 5) .yushang-merchant-cell-caption { display: block; color: var(--yushang-muted); font-size: 11px; }
+  #yushang-merchant .yushang-merchant-customer-list td:nth-child(3) .yushang-merchant-cell-stack { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; }
+}
+@media (max-width: 480px) {
+  .yushang-source-row > .yushang-source-sharing-actions { grid-column: 1 / -1; justify-content: flex-start; border-top: 1px solid var(--yushang-line); padding-top: 4px; }
+  .yushang-source-sharing-actions > .yushang-source-share { margin-inline-end: auto; }
+  .yushang-source-share.yushang-button { min-height: 44px; }
+  #yushang-merchant .yushang-merchant-toolbar .yushang-field:has(input) { flex-basis: 100%; max-width: none; }
+  #yushang-merchant .yushang-merchant-toolbar .yushang-field:has(select) { flex: 1 1 100px; }
+  #yushang-merchant .yushang-button { min-height: 40px; }
+  #yushang-merchant .yushang-merchant-dialog .yushang-button { min-height: 44px; }
+  #yushang-merchant .yushang-merchant-dialog :is(th,td) { padding: 5px 4px; }
+}

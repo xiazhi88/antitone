@@ -1,0 +1,91 @@
+name: Antitone build candidates
+'on':
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: vars.ANTITONE_CI_ENABLED == 'true' && vars.ANTITONE_BUILD_ENABLED == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    uses: ./.github/workflows/verify.yml
+  desktop:
+    needs: tests
+    if: needs.tests.result == 'success' && vars.ANTITONE_CI_ENABLED == 'true' && vars.ANTITONE_BUILD_ENABLED == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bundle: app
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+            bundle: msi
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked project dependencies on the ephemeral runner
+        shell: bash
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm run sync
+          rustup target list --installed | grep -Fx '${{ matrix.target }}'
+      - name: Native tests and unsigned candidate
+        shell: bash
+        run: |
+          cargo test --locked --release --manifest-path src-tauri/Cargo.toml --target '${{ matrix.target }}'
+          pnpm exec tauri build --ci --no-sign --target '${{ matrix.target }}' --bundles '${{ matrix.bundle }}' -- --locked
+      - name: Package macOS app without altering its bundle
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist
+          app='src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Antitone Selfhosted.app'
+          test ! -e "$app/Contents/Resources/collector"
+          test ! -e "$app/Contents/Resources/runtime"
+          ditto -c -k --sequesterRsrc --keepParent "$app" dist/Antitone-mac-arm64-development.zip
+          pkgbuild --component "$app" --install-location /Applications --identifier com.pulse.selfhosted --version "$(node -p 'require("./package.json").version')" dist/Antitone-mac-arm64-development.pkg
+          cd dist && shasum -a 256 *.zip *.pkg > SHA256SUMS
+      - name: Collect the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = @(Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi)
+          if ($msi.Count -ne 1) { throw 'Expected one MSI' }
+          New-Item -ItemType Directory dist
+          Copy-Item -LiteralPath $msi[0].FullName dist/Antitone-windows-x64-development.msi
+          $hash = (Get-FileHash dist/Antitone-windows-x64-development.msi -Algorithm SHA256).Hash.ToLower()
+          "$hash  Antitone-windows-x64-development.msi" | Set-Content dist/SHA256SUMS -Encoding ascii
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: development-${{ matrix.target }}-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3
+  collector:
+    needs: tests
+    if: needs.tests.result == 'success' && github.event_name == 'push' && vars.ANTITONE_CI_ENABLED == 'true' && vars.ANTITONE_BUILD_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B scripts/yushang-ci.py archive dist/collector.zip
+          python3 -B scripts/yushang-ci.py standalone dist/Antitone-collector.zip
+          python3 -B scripts/test-independent-delivery.py dist/Antitone-collector.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: collector-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 3

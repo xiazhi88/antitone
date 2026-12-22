@@ -1,0 +1,38 @@
+/* Personal push, scoped to the desktop settings panel. */
+#setOverlay [data-c="push"]{container-type:inline-size;overflow-wrap:anywhere}
+#setOverlay [data-c="push"] :is(.yushang-settings-section-head,.yushang-settings-inline){flex-wrap:wrap}
+#setOverlay [data-c="push"] .yushang-notify-block > .yushang-settings-section-head{margin-top:16px}
+#setOverlay [data-c="push"] .yushang-settings-inline .m-test{flex:none}
+#setOverlay [data-c="push"] .yushang-settings-inline .m-hint{flex:1 1 165px;min-width:0}
+#setOverlay [data-c="push"] :is(.yushang-notify-grid,.yushang-notify-add,.yushang-notify-kind-groups,.yushang-notify-choices){display:grid;min-width:0;gap:8px 14px}
+#setOverlay [data-c="push"] :is(.yushang-notify-grid,.yushang-notify-kind-groups,.yushang-notify-choices){grid-template-columns:repeat(2,minmax(0,1fr))}
+#setOverlay [data-c="push"] .yushang-notify-grid > *{min-width:0}
+#setOverlay [data-c="push"] .yushang-notify-grid input[type="time"]{max-width:100%;inline-size:100%}
+#setOverlay [data-c="push"] .yushang-notify-add{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:10px}
+#setOverlay [data-c="push"] .yushang-notify-add .m-test{min-height:36px}
+#setOverlay [data-c="push"] .yushang-notify-gap{margin-top:10px}
+#setOverlay [data-c="push"] .yushang-notify-subscriptions{margin-top:10px;border-top:1px solid var(--line-0);padding-top:3px}
+#setOverlay [data-c="push"] :is(.yushang-notify-subscriptions,.yushang-notify-details)>summary{color:var(--tx);font-size:13px;font-weight:600}
+#setOverlay [data-c="push"] .yushang-notify-details{margin-top:9px}
+#setOverlay [data-c="push"] .yushang-notify-kind-groups{gap:10px 16px;padding:6px 0 1px}
+#setOverlay [data-c="push"] :is(.yushang-notify-kind-groups fieldset,.yushang-notify-fieldset){min-width:0;padding:0;border:0}
+#setOverlay [data-c="push"] .yushang-notify-kind-groups legend{margin:0 0 4px;padding:0;color:var(--tx2);font-size:12px;font-weight:650}
+#setOverlay [data-c="push"] .yushang-notify-fieldset legend{margin:0 0 2px;padding:0;font-weight:600}
+#setOverlay [data-c="push"] .yushang-notify-choices{gap:2px 9px}
+#setOverlay [data-c="push"] .yushang-notify-choices .m-check{align-items:center;gap:6px;min-width:0;min-height:28px;font-size:12px}
+#setOverlay [data-c="push"] .m-check:has(input:disabled){color:var(--tx2);cursor:default}
+#setOverlay [data-c="push"] .yushang-notify-route{padding:12px 0 4px;margin-top:10px;border-top:1px solid var(--line-0)}
+#setOverlay [data-c="push"] .yushang-notify-route h3{min-width:0;margin:0;color:var(--tx);font-size:14px;font-weight:650}
+#setOverlay [data-c="push"] .yushang-notify-route[data-conflict="true"] [data-yushang-notify-route-hint]{color:var(--gold)}
+#setOverlay [data-c="push"] #yushangNotifyRouteChanges:empty{display:none}
+#setOverlay [data-c="push"] #yushangNotifyRouteChanges{color:var(--gold)}
+@container (max-width:590px){
+  #setOverlay [data-c="push"] .yushang-notify-kind-groups{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:375px){
+  #setOverlay [data-c="push"] .yushang-notify-grid{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:225px){
+  #setOverlay [data-c="push"] :is(.yushang-notify-choices,.yushang-notify-add){grid-template-columns:minmax(0,1fr)}
+  #setOverlay [data-c="push"] .yushang-notify-add .m-test{justify-self:start}
+}

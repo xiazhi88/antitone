@@ -1,0 +1,27 @@
+{
+  "name": "pulse-desktop",
+  "version": "1.0.0",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "description": "Antitone PULSE · 跟踪财经事件、市场动态与自选股的桌面工作台",
+  "scripts": {
+    "dev": "node scripts/dev-sync.js && tauri dev",
+    "build": "node scripts/dev-sync.js && tauri build",
+    "sync": "node scripts/dev-sync.js",
+    "dev:watch": "node scripts/dev-watch.js",
+    "test": "node scripts/test-pure.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@designcodeio/threeui": "^1.1.0",
+    "@mariozechner/pi-ai": "^0.73.1",
+    "@tauri-apps/api": "~2.11.1",
+    "mp4-muxer": "^5.2.2",
+    "pptxgenjs": "^3.12.0",
+    "three": "0.185.1"
+  }
+}

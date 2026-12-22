@@ -1,0 +1,88 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Antitone Selfhosted",
+  "version": "1.0.0",
+  "identifier": "com.pulse.selfhosted",
+  "build": {
+    "frontendDist": "./frontend",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "node scripts/dev-sync.js"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "macOSPrivateApi": true,
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'",
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http://localhost:* http://127.0.0.1:*; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'",
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
+    },
+    "windows": [
+      {
+        "label": "splash",
+        "title": "Antitone Selfhosted",
+        "url": "splash.html",
+        "width": 780,
+        "height": 400,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "center": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": true
+      },
+      {
+        "label": "main",
+        "title": "Antitone PULSE · 财经情报雷达",
+        "url": "index.html",
+        "width": 1560,
+        "height": 960,
+        "minWidth": 1280,
+        "minHeight": 760,
+        "visible": false,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": false,
+    "targets": [
+      "app",
+      "dmg",
+      "nsis"
+    ],
+    "category": "Finance",
+    "copyright": "Copyright © 2026 xiazhi88",
+    "resources": {"../LICENSE.md": "legal/LICENSE.md", "../THIRD_PARTY_NOTICES.md": "legal/THIRD_PARTY_NOTICES.md", "../src/fonts/OFL.txt": "legal/src/fonts/OFL.txt"},
+    "shortDescription": "自托管财经情报雷达",
+    "longDescription": "Antitone PULSE 将多来源的财经报道整理为事件时间线，方便核对原文、跟踪行业变化和查看自选股动态。",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "SimpChinese"
+        ],
+        "displayLanguageSelector": false,
+        "compression": "lzma",
+        "startMenuFolder": "Antitone Selfhosted",
+        "headerImage": "nsis/header.bmp",
+        "sidebarImage": "nsis/sidebar.bmp"
+      }
+    }
+  }
+}

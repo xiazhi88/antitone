@@ -1,0 +1,23 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const yushangLoad=yushangName=>import('data:text/javascript,'+encodeURIComponent(readFileSync(new URL('../src/js/'+yushangName+'.js',import.meta.url),'utf8')));
+const {prepNews,buildStories,buildThreads}=await yushangLoad('loom-data');
+const {hitOne}=await yushangLoad('gravity-model');
+const {gradeEvidence,yushangResearchNews}=await yushangLoad('research-facts');
+const yushangArticle={title:'Test announcement',time:10,id:'rss-a',storyId:'rss-a',sec:'新能源',yushangCollector:true,
+  yushangAi:{taxonomy:['topic.energy'],translatedTitle:'动力电池产能'},rel:.8,entities:['甲公司'],tickers:[],chain:[{node:'电池材料',kind:'sector',direction:'positive',confidence:.7}]};
+const {news}=prepNews([yushangArticle,{...yushangArticle,id:'rss-b',title:'Other news',yushangAi:{contentType:'non_finance'}}],0,20);
+assert.equal(news.length,1);
+const yushangStock={al:['甲公司'],rule:{kw:/电池材料/}};
+assert.equal(hitOne(news[0],'600001',yushangStock).kind,'chain');
+assert.equal(hitOne({...news[0],ch:[]},'600001',yushangStock),null);
+assert.equal(hitOne({...news[0],tk:['600001']},'600001',yushangStock).kind,'direct');
+const yushangInput=[1,2,3].map(i=>({...yushangArticle,id:'rss-'+i,storyId:'s'+i,title:'Rates '+i,yushangAi:{translatedTitle:'美联储利率决议'+i,taxonomy:['topic.monetary_policy']}}));
+const yushangRates=prepNews(yushangInput,0,20).news;
+const yushangThreads=buildThreads({meta:{winStart:0,winEnd:20},news:yushangRates,stories:buildStories(yushangRates),signals:[]});
+assert.equal(yushangThreads.threads[0].lane,'rates');
+const yushangWire={id:'e',title:'甲公司中标',verified_tickers:[],tickers:['600001'],taxonomy_codes:['sector.new_energy'],event_type:'event.operations',ai_annotation:{certainty:'rumor'}};
+const yushangEvidence=yushangResearchNews([yushangWire,{...yushangWire,verified_tickers:['600001']}],'600001',v=>({id:v.id,t:v.title}));
+assert.equal(yushangEvidence.length,1);assert.equal(gradeEvidence(yushangEvidence[0]),'D');
+assert.deepEqual(yushangEvidence[0].classification,['event.operations','sector.new_energy']);
+console.log('PASS loom translation, non-finance, gravity direct vs spillover, verified research and rumor grading');

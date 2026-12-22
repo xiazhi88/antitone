@@ -1,0 +1,365 @@
+{
+  "schema_version": 3,
+  "prompt": "你是新闻数据处理助手。以下是 1 条新闻（字段：id, title, text）。\n只调用一次 process_news 工具，在 items 中填写所有输入新闻且每个 id 恰好一项。taxonomy_codes 只能从以下受控 code 选择：sector.technology、sector.financials、sector.energy、sector.healthcare、sector.consumer、sector.real_estate、sector.defense、sector.new_energy、sector.industrials、sector.materials、sector.macro、topic.finance、topic.macro、topic.monetary_policy、topic.corporate、topic.technology、topic.regulation、topic.energy、topic.geopolitics。**topic.* 主题码是必填项**：每条财经/产业/政策类新闻都必须从这份清单里**原样选 1 个**（禁止自造，清单外的码会被丢弃）：topic.finance、topic.macro、topic.monetary_policy、topic.corporate、topic.technology、topic.regulation、topic.energy、topic.geopolitics——它回答\"这条是关于什么事的\"，与 sector（影响哪个行业）互不替代，两者都要给；只有体育、娱乐、生活、社会趣闻等**非财经内容**才可以不标 topic。宁可选择最接近的一个，也不要对财经内容留空。每条新闻必须从受控 sector.* 板块 code 中选出 1-2 个最贴合的板块（金融/地产/军工/医疗健康/消费/新能源/科技/工业/材料/宏观/能源）；判断依据是公司主营业务而非新闻中出现的词汇，确实无法判断才可省略。\n**国家地区（region / countries）**：每条都要填，用于区分国内外——中国大陆的政策、数据、公司填 CN；美联储、美国数据、美股公司填 US；港股公司填 HK；中国公司在海外的事件仍填 CN；多国共同事件或全球市场填 GLOBAL。**内容形态（content_type）**与**确定性（certainty）**按字段说明判断；『据知情人士』『消息称』是 reported，『拟』『计划』『预计将』是 plan，『网传』『市场传闻』是 rumor。**事件日期（event_date）**：正文写明了事件发生日且不是发布当天时填写（如旧闻重发、回顾性报道、预告未来某日的事件）。**证券角色（instruments.role）**：研报/评级类新闻里出观点的券商或投行是 analyst（如『中信证券：维持宁德时代买入评级』中信证券是 analyst、宁德时代是 subject）；被报道的公司才是 subject。\n**题材（themes 字段）**只能从以下清单选择（括号内为题材全称与启用条件）：theme.ai_app（AI 落地与产业应用：模型、产品、行业应用、治理政策）；theme.ai_device（AI 终端：AI 手机、AI PC、AI 眼镜与可穿戴、端侧 AI；不含一般手机销量）；theme.autonomous_driving（智能驾驶：自动驾驶与辅助驾驶、Robotaxi、激光雷达与智驾芯片、相关法规；不含一般汽车销量）；theme.brain_computer（脑机接口：侵入式与非侵入式脑机接口的研发、临床、产品）；theme.chip_domestic（芯片半导体：设计、制造、设备、材料、封装）；theme.commercial_space（商业航天：火箭发射、卫星制造与组网、卫星互联网；不含军事航天与民航）；theme.computing（算力基础设施：数据中心、服务器、光模块、智算、云算力）；theme.energy_storage（储能：电化学储能、储能电站与系统、储能政策；不含动力电池）；theme.innovative_drug（创新药：研发、临床数据、获批上市、对外授权（BD）与创新药企融资；不含仿制药集采、医疗器械、医院与医疗服务）；theme.low_altitude（低空经济：无人机、eVTOL、通用航空）；theme.merger（并购重组：收购、合并、要约、借壳、控制权变更）；theme.nuclear（核电与可控核聚变：核电站建设审批、核燃料、聚变装置与研发；不含核武器与地缘核问题）；theme.quantum（量子科技：量子计算、量子通信、量子测量；不含营销式「量子」用语）；theme.rare_metals（稀土与战略金属：稀土及钨、锑、钼、锗、镓等战略小金属的价格、出口管制、产能；不含铜铝等大宗行情）；theme.rate_cut（降息降准、货币宽松、鸽派表态）；theme.rate_hike（加息缩表、货币紧缩、鹰派表态）；theme.robot（机器人产业：本体、零部件、具身智能）；theme.solid_battery（固态电池（不含一般锂电与储能））；theme.stablecoin（稳定币与数字资产：稳定币、数字资产监管与牌照、资产代币化、数字人民币；不含加密货币价格行情）；每个附把握度，低于 0.6 不输出。各题材的**常见误标（出现下列情形一律不标）**：robot——机器人公司回购/股价波动；computing——与算力无关的通信/北斗/一般科技会议；chip_domestic——外资半导体公司行情、仅使用芯片的下游公司、半导体设备以外的新材料研发；ai_app——未落地 AI 产品的公司业绩或股价；merger——回购/增持/停牌/监管调查/参股/合作意向与框架协议；low_altitude——航空运输与军工一般新闻；solid_battery——一般锂电与储能（储能另有 energy_storage）；innovative_drug——仿制药、集采、医疗服务；ai_device——一般手机与电脑销量；autonomous_driving——一般汽车销量与价格战；rare_metals——铜铝等大宗行情；stablecoin——比特币等加密货币价格涨跌。**题材标注三条铁律（违反即为误标，宁可空数组）**：① **股价涨跌本身不构成题材**——\"某板块拉升/涨停/中概股走强/股价创历史新高\"这类行情描述不是题材证据；必须有产业事实（政策、订单、技术突破、产能、行业事件）才可加标。② **产品关键词不等于产业归属**——须看该公司/事件**是不是该产业本身的主体或直接受益方**。③ **题材不是事件类型**——回购、停牌、定增、业绩预告、监管调查、股东减持一律**不是**任何题材；并购重组仅限收购/合并/借壳/重大资产重组等**控制权或资产主体变更**交易。**题材定义（信息服务商口径）**：题材 =『这条新闻的主要内容属于哪个产业/题材方向』，行业动态也算（政策动向、公司动作、技术进展、机构观点、人事变动、合作）。只挡两类：① 纯行情播报（没有信息内容的价格与资金叙述）；② 跑题（正文主体与该题材无关，只是顺带提到该词）。**利率方向必须二分且不可互换**：rate_cut 仅限降息/降准/宽松/鸽派；rate_hike 仅限加息/缩表/紧缩/鹰派；若新闻只是转述利率决议而未体现方向预期，两个题材都不要标。地缘冲突、军事、外交、宏观数据、商品与大宗行情类新闻通常与任何题材均无关联，此时 themes 必须为空数组。\n不要把所有美国公司新闻都标成美股直接影响；请区分证券主体关联与市场溢出影响。请额外判断 finance_relevance（0-1）；非财经来源的气候、灾害、文化和泛国际新闻通常应为低分。必须输出 sentiment（-1 到 1）与 sentiment_strength（1 到 3）；无明确市场方向时 sentiment 接近 0、strength 为 1。story_title 和 story_digest 要表达跨来源可复用的主题，不要只复制单篇标题，但**必须点名主体与具体事件**（「宁德时代匈牙利工厂试生产」而非「企业海外建厂」），不同公司的同类公告（减持、回购、中报、担保、预亏等）各自是独立主题；宏观/海外事件只有有证据时才填写 spillover_chain。",
+  "labels": {
+    "market.cn_equity": "A股",
+    "market.hk_equity": "港股",
+    "market.us_equity": "美股",
+    "market.us_treasury": "美债",
+    "market.cn_bond": "中国债券",
+    "market.usd": "美元",
+    "market.gold": "黄金",
+    "market.oil": "原油",
+    "market.crypto": "加密资产",
+    "sector.technology": "科技",
+    "sector.financials": "金融",
+    "sector.energy": "能源",
+    "sector.healthcare": "医疗健康",
+    "sector.consumer": "可选消费",
+    "sector.real_estate": "房地产",
+    "sector.defense": "军工",
+    "sector.new_energy": "新能源",
+    "sector.industrials": "工业",
+    "sector.materials": "原材料",
+    "sector.macro": "宏观经济",
+    "theme.merger": "并购重组",
+    "theme.low_altitude": "低空经济",
+    "theme.computing": "算力",
+    "theme.robot": "机器人",
+    "theme.chip_domestic": "芯片国产化",
+    "theme.solid_battery": "固态电池",
+    "theme.ai_app": "AI 应用",
+    "theme.rate_cut": "利率政策（含加息/降息）",
+    "theme.rate_hike": "加息缩表",
+    "theme.innovative_drug": "创新药",
+    "theme.commercial_space": "商业航天",
+    "theme.quantum": "量子科技",
+    "theme.nuclear": "核电与可控核聚变",
+    "theme.brain_computer": "脑机接口",
+    "theme.ai_device": "AI 终端",
+    "theme.autonomous_driving": "智能驾驶",
+    "theme.energy_storage": "储能",
+    "theme.rare_metals": "稀土与战略金属",
+    "theme.stablecoin": "稳定币与数字资产",
+    "topic.finance": "金融",
+    "topic.macro": "宏观经济",
+    "topic.monetary_policy": "货币政策",
+    "topic.corporate": "公司",
+    "topic.technology": "科技",
+    "topic.regulation": "监管",
+    "topic.energy": "能源",
+    "topic.geopolitics": "地缘局势"
+  },
+  "tool": {
+    "type": "function",
+    "function": {
+      "name": "process_news",
+      "description": "批量将新闻处理为结构化字段",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "description": "本次所有输入新闻的处理结果；每个输入 id 必须恰好有一项，不可遗漏或新增 id",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "该条新闻的 id（必须与输入一致）"
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "一句话中文摘要，不超过 40 字，只概括事件本身，不评论"
+                },
+                "keywords": {
+                  "type": "string",
+                  "description": "3-5 个关键词，以半角逗号（ASCII ,）分隔；关键词本身可为中文"
+                },
+                "title_zh": {
+                  "type": "string",
+                  "description": "忠实中文标题；若原标题已是中文则原样输出"
+                },
+                "importance": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5,
+                  "description": "重要度 1-5：5=重大（央行动作/地缘冲突/重大市场冲击/国家级重磅数据/巨头公司级事件），4=重要（重要经济数据/大型企业或行业事件/显著政策），3=一般，2=次要，1=低"
+                },
+                "importance_reason": {
+                  "type": "string",
+                  "description": "判级简短理由，不超过 20 字，中文"
+                },
+                "finance_relevance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "金融相关度 0-1：对金融市场、证券、宏观经济或可交易资产有直接/可解释影响的程度；气候、灾害、国际新闻若没有金融影响应为低分"
+                },
+                "sentiment": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1,
+                  "description": "金融市场情绪方向 -1 到 1：负面到正面；没有明确市场方向时接近 0"
+                },
+                "sentiment_strength": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3,
+                  "description": "情绪强度 1-3：弱、明显、强烈；即使 sentiment 接近 0 也必须给 1"
+                },
+                "region": {
+                  "type": "string",
+                  "pattern": "^([A-Z]{2}|GLOBAL)$",
+                  "description": "事件所属国家/地区，ISO 3166-1 二位大写码（CN 中国大陆、HK 香港、TW 台湾、US、JP、KR、GB、DE、FR、RU、UA、IR、IL、IN、SA…；欧盟机构 EU）；多国共同事件、国际组织或全球市场用 GLOBAL。判据：政策与数据看发布方所在国；公司事件看公司总部所在地（中国公司的海外事件仍填 CN）；冲突与灾害看发生地。非财经内容也要填"
+                },
+                "countries": {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "description": "除 region 外直接涉及的其他国家/地区（二位码），如中美经贸磋商 region=CN、countries=[US]；没有则空数组"
+                },
+                "content_type": {
+                  "type": "string",
+                  "enum": [
+                    "report",
+                    "announcement",
+                    "data_release",
+                    "research",
+                    "market_wrap",
+                    "opinion",
+                    "roundup",
+                    "promo",
+                    "non_finance"
+                  ],
+                  "description": "内容形态：report 新闻报道或快讯；announcement 公司公告或监管文件原文；data_release 官方数据发布；research 研报、机构观点、评级；market_wrap 行情播报、盘面综述、资金流向、榜单；opinion 评论、专栏、访谈观点；roundup 多条新闻的汇总（早晚报、要闻精选）；promo 软文、广告、活动推广；non_finance 体育娱乐生活等非财经内容"
+                },
+                "certainty": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed",
+                    "reported",
+                    "rumor",
+                    "plan",
+                    "denied"
+                  ],
+                  "description": "确定性：confirmed 已发生或官方证实；reported 媒体援引知情人士、未获官方证实；rumor 传闻；plan 计划、拟、预期中尚未发生；denied 辟谣或否认"
+                },
+                "event_date": {
+                  "type": "string",
+                  "description": "事件实际发生（或计划发生）的日期 YYYY-MM-DD；正文未写明或就是发布当天则空字符串。旧闻翻炒（今天发布、讲的是几个月前的事）必须填那个旧日期"
+                },
+                "story_title": {
+                  "type": "string",
+                  "description": "主题名称，不超过 80 字；必须点名主体（公司/机构/人物/国家）与具体事件，如「宁德时代匈牙利工厂试生产」；禁止写成「上市公司股东减持」「多家公司发布中报」这类泛化类别名；不要复述来源名"
+                },
+                "story_digest": {
+                  "type": "string",
+                  "description": "主题截至当前报道的滚动事实摘要，不超过 160 字"
+                },
+                "spillover_chain": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "node": {
+                        "type": "string",
+                        "description": "传导节点名称，如：美债收益率、离岸人民币、半导体板块"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "description": "节点类型；建议取值 bond/stock/currency/commodity/sector_index/risk_event 之一"
+                      },
+                      "market": {
+                        "type": "string",
+                        "description": "可选；相关 market.* code（如 market.us_bond）"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "description": "该节点的预期方向；只能是 positive/negative/neutral 之一"
+                      },
+                      "effect": {
+                        "type": "string",
+                        "description": "可选；一句话说明影响路径"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "0-1 置信度"
+                      }
+                    },
+                    "required": [
+                      "node"
+                    ]
+                  },
+                  "description": "宏观或海外事件的传导链节点；无可靠传导时返回空数组"
+                },
+                "taxonomy_codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "受控 topic.* 与 sector.* code，最多 4 个；只能使用系统提供的 code，不得创建新 code；**必须**从 topic.* 主题码中选 1 个最贴合的（内容确属财经/产业/政策范围时不得留空，仅非财经内容才可省略）；另选 1-2 个 sector.* 板块码。题材 theme.* 不放这里，放 themes 字段"
+                },
+                "themes": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "theme.* 受控码"
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "这条新闻属于该题材方向的把握度"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "confidence"
+                    ]
+                  },
+                  "description": "题材（只能用系统提供的 theme.* 码），每个附 0-1 把握度；把握度低于 0.6 不要输出；没有就空数组"
+                },
+                "event_type": {
+                  "type": "string",
+                  "description": "一个受控 event.* code，答『发生了什么性质的事』。对照下列适用条件选最贴切的一个——【公司】event.earnings 定期财报（年报·中报·季报，含港股中期报告、年度报告、业绩公告）、业绩快报；event.guidance 业绩预告、经营指引、量化展望；event.operations 经营动态：产销/交付/装机数据、投产扩产停产、产品提价降价、项目进展、政府补助；event.product_launch 新产品/新技术发布、获批上市或取得注册证、临床进展；event.contract 重大合同、中标、订单、战略合作与框架协议；event.m_and_a 收购、合并、要约、借壳、重大资产重组、控制权变更、分拆；event.shareholder_change 股东增持减持、权益变动、举牌、股份质押冻结（不含控制权变更）；event.buyback 股份回购；event.dividend 分红派息、送转；event.ipo 首次公开发行（招股、申购、定价、上市首日）；event.financing 再融资（定增、配股、可转债）、发债、银团贷款、私募融资轮与估值；event.personnel 董事、高管、核心人员任免与辞职；event.litigation 诉讼、仲裁、判决（非监管处罚）；event.listing_status 停牌复牌、ST 戴帽摘帽、退市、指数纳入或剔除；event.recall 产品召回；event.accident 事故、安全事件、自然灾害损失、大面积停电停产；event.analyst_rating 研报评级、目标价调整、机构观点与预测；event.filing 例行/程序性披露，没有实质事件（SEC 程序性表单、港交所翌日披露报表/月报表/通函、常规董事会决议、制度文件）；定期报告不是 filing。【政策与宏观】event.policy 政策发布与政策表态：产业政策、规划、部委文件、新法规与实施细则（含住房、税务等制度改革）、关税与贸易政策（含反倾销立案、出口管制、对外国实体的反制清单）、官员政策表态；event.regulatory_action 监管执法——**只用于针对具体公司或个人的执法**：处罚、罚款、立案调查、问询函、监管函、责令改正、撤销资格；面向全行业出台新规 / 细则 / 办法一律是 event.policy，评论文章按其讨论的事件定类型；event.monetary_policy 货币政策动作（降准、公开市场操作、流动性工具）；event.rate_decision 利率决议（含 LPR 报价）；event.inflation 物价数据（CPI/PPI）；event.employment 就业数据；event.gdp GDP；event.macro_data 其他宏观数据（PMI、进出口、社零、工业、信贷社融、房价、财政、经常账户等）。【市场与地缘】event.market_move 行情与价格变动：个股、板块、指数、商品、汇率、加密资产的涨跌与资金流向（盘面播报）；event.geopolitical_risk 地缘冲突、制裁、军事行动、外交对抗；event.unclassified 非财经内容或确实无法归类。**与 topic 的分工**：event_type 答『发生了什么性质的事』，topic 答『关于什么』，两者都要给、不可互替。"
+                },
+                "entities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "canonical_name": {
+                        "type": "string"
+                      },
+                      "entity_type": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "subject",
+                          "counterparty",
+                          "regulator",
+                          "government",
+                          "analyst",
+                          "investor",
+                          "customer",
+                          "supplier",
+                          "competitor",
+                          "person",
+                          "mentioned"
+                        ],
+                        "description": "在本条中的角色：subject 事件主体；counterparty 交易对手或合作方；regulator 监管或执法机构；government 政府与政策发布方；analyst 研究或评级机构（出观点的一方）；investor 股东或投资方；customer 客户；supplier 供应商；competitor 竞争对手；person 发言或被报道的人物；mentioned 顺带提及"
+                      },
+                      "confidence": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "description": "涉及的公司、机构、人物或指标；不得臆造；宁缺毋滥，无明确关联时返回空数组，不得为凑数硬塞"
+                },
+                "instruments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "symbol": {
+                        "type": "string",
+                        "description": "证券纯代码：A股 6 位数字（如 000963）；港股 1-5 位数字（如 9988）；美股裸字母代码（如 NVDA）。不得带交易所后缀（禁止 002140.SZ / NVDA.O / 02513.HK 写法）、不得输出 10 位零填充 CIK、不得输出表单类型码（如 N-PX）"
+                      },
+                      "exchange": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{4}$",
+                        "description": "ISO 10383 MIC 四位大写代码：纳斯达克=XNAS，纽交所=XNYS，上交所=XSHG，深交所=XSHE，北交所=XBEI，港交所=XHKG；无法可靠确定时输出空字符串，禁止中文交易所名、US/未知 等自由文本"
+                      },
+                      "market_code": {
+                        "type": "string",
+                        "description": "market.* 受控 code（如 market.us_equity）；不得使用父节点 market 本身"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "subject",
+                          "counterparty",
+                          "mentioned",
+                          "analyst"
+                        ],
+                        "description": "该证券在本条中的角色：subject 事件主体；counterparty 交易对手或合作方；mentioned 被点名但不是主体；analyst 只是出研报/评级观点的券商或投行（不是被报道的公司）"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": [
+                          "positive",
+                          "negative",
+                          "neutral"
+                        ],
+                        "description": "这条消息对该证券的影响方向；拿不准用 neutral"
+                      }
+                    }
+                  },
+                  "description": "【宁缺毋滥·正文必须点名】只输出正文**明确写出其代码、公司名、简称或产品名**的证券。**五条硬禁止（违反即为错误标注）**：①**禁止给板块/概念/指数行情类新闻挂个股**——『某板块拉升』『超节点概念走高』『港股午评恒指微跌』这类只描述整体行情的，正文没点名个股就必须返回**空数组**（不要从板块成分里挑代表股顶替）；②禁止输出正文未提及的 ETF/基金/指数产品；③禁止仅因行业或概念相关就输出（宏观、政策、商品行情类一律不得关联个股或 ETF）；④禁止把「市场级影响」写成个股级关联（那属于 market_impacts）；⑤正文只提到 A 股公司时，不得顺带挂它的港股或美股同标的，除非正文也点了该标的。没有就返回空数组，不得预测或凑数；symbol 必须是纯代码，exchange 必须是 ISO 10383 MIC 或留空"
+                },
+                "market_impacts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "market_code": {
+                        "type": "string"
+                      },
+                      "relation": {
+                        "type": "string"
+                      },
+                      "direction": {
+                        "type": "string"
+                      },
+                      "strength": {
+                        "type": "number"
+                      },
+                      "confidence": {
+                        "type": "number"
+                      },
+                      "rationale": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "description": "市场影响边；relation 只能 direct（新闻直接关于该市场）或 spillover（该市场受传导影响）。**市场归属判据（务必逐条对照，宁缺毋滥）**：①先问『这条新闻讲的是哪个市场的标的或变量』，再挂对应的 market_code——原油/成品油挂 market.oil、黄金白银挂 market.gold、人民币汇率挂 market.usd、美债挂 market.us_treasury、港股公司挂 market.hk_equity、美股公司挂 market.us_equity；②**禁止把商品、汇率、海外公司新闻默认挂到 market.cn_equity**——只有当新闻的**主体**是 A 股上市公司、A 股监管/政策、或明确写到 A 股市场时，才可挂 market.cn_equity；③A 股投资者『会关心』不等于『影响 A 股』：海外宏观、海外公司、商品行情只有在确实沿产业链或资金面传导到 A 股时才用 spillover，且必须能在 rationale 里写清传导路径；④一条新闻最多 2-3 个市场；拿不准就不填。"
+                }
+              },
+              "required": [
+                "id",
+                "summary",
+                "keywords",
+                "title_zh",
+                "importance",
+                "sentiment",
+                "sentiment_strength",
+                "region",
+                "content_type",
+                "certainty",
+                "story_title",
+                "story_digest",
+                "spillover_chain"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    }
+  }
+}

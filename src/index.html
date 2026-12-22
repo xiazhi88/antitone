@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Antitone PULSE · 财经情报雷达</title>
+<script src="js/platform.js"></script>
+<link rel="stylesheet" href="css/style.css"/>
+<link rel="stylesheet" href="css/yushang-market.css"/>
+<link rel="stylesheet" href="css/yushang-experience.css"/>
+<link rel="stylesheet" href="css/yushang-notify.css"/>
+</head>
+<body>
+<!-- 图标 sprite：24 网格 · 1.5px 描边 · 圆帽（文字符号按钮已退役） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9.5V4h5.5M14.5 4H20v5.5M20 14.5V20h-5.5M9.5 20H4v-5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div id="demoMark">演示模式 · 情报为模拟 · 可在设置中连接自建采集端</div>
+
+<header id="topbar" data-tauri-drag-region>
+  <div class="logo">
+    <img class="logo-mark" src="assets/antitone-icon-cmark.png" width="26" height="26" alt="Antitone"/>
+    <div>
+      <div class="logo-name">ANTITONE</div>
+      <div class="logo-sub">信息噪音 · 决策雷达</div>
+    </div>
+  </div>
+  <div id="searchWrap">
+    <svg class="s-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9AA9C0" stroke-width="2">
+      <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+    </svg>
+    <input id="searchInput" placeholder="自然语言检索：美股 利空 / 半导体 利好 / 000963 …" autocomplete="off"/>
+    <div class="kbd"><span>⌘</span><span>K</span></div>
+    <div id="sSug"></div>
+  </div>
+  <div class="sessions" id="sessions">
+    <div class="sess sess-tool" id="sessCn" data-m="cn" title="A股特色池：涨停 / 炸板 / 连板 / 龙虎榜 / 竞价 · 点击打开"><i></i><b>A股</b><span class="st">--</span></div>
+    <div class="sess" data-m="hk"><i></i><b>港股</b><span class="st">--</span></div>
+    <div class="sess" data-m="us"><i></i><b>美股</b><span class="st">--</span></div>
+  </div>
+  <div id="diagWrap">
+    <div class="data-badge sim" id="dataBadge" title="采集端连接状态，可在设置中配置"><i></i><span>未连接</span></div><div id="freshBar"><span class="fr-chip" id="frNews" title="最新一条情报距今">情报 —</span><span class="fr-chip" id="frQuote" title="实时行情推送距今">行情 —</span></div>
+    <div id="diagPanel" class="hud corners"></div>
+  </div>
+  <button class="icon-btn tb-more" id="btnSound" title="声音开关">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="btnMini" title="悬浮迷你模式（只看雷达）">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><rect x="10" y="11" width="8" height="6" rx="1"/>
+    </svg>
+  </button>
+  <!-- 迷你窗皮肤切换：雷达 ⇄ 市场气象（仅迷你模式显示；选择记在本机） -->
+  <button class="icon-btn" id="btnWxSkin" title="迷你窗皮肤：雷达 / 市场气象">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M3 9c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.3-1.2 4.8-.6"/><path d="M3 14.5c2.2-2 4.4-2 6.6 0s4.4 2 6.6 0 3.3-1.2 4.8-.6"/><path d="M5 19.5c1.6-1.2 3.2-1.2 4.8 0"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="btnChatHist" style="display:none" title="AI 对话（展开面板）">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 10V4h6"/><path d="M20 14v6h-6"/><path d="M4 4l7 7"/><path d="M20 20l-7-7"/>
+    </svg>
+  </button>
+  <button class="icon-btn tb-more" id="btnBrief" title="早午晚报：优先读取采集端公共稿">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 4h16v16H4z" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>
+    </svg>
+  </button>
+  <button class="icon-btn tb-more" id="btnReport" title="盘后战报：收盘行情、公共晚报与历史">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 3v18"/><path d="M5 4h11l-2.5 4L16 12H5"/>
+    </svg>
+  </button>
+  <button class="icon-btn tb-more" id="btnPicker" title="选股工坊：情报选股 / 条件筛选 / 事件速递">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5h16l-6.2 7.2V18l-3.6 2v-7.8z"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="btnAnalysis" style="display:none" title="深度分析：多天 × 板块/题材/个股专题">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 20h18"/><path d="M6 16v-5M11 16V8M16 16v-3M21 16V5"/>
+    </svg>
+  </button>
+  <div id="consoleWrap">
+    <button class="icon-btn" id="btnConsole" title="控制台：声音 / 迷你窗 / 早晚报 / 战报 / 选股（悬浮或点击展开）">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7h8M16 7h4M4 17h2M10 17h10"/><circle cx="13" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/>
+      </svg>
+    </button>
+    <div id="consoleMenu">
+      <button data-act="btnSound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg><span>声音</span><em id="cmSound">开</em></button>
+      <button data-act="btnBrief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>早午晚报</span><em>公共稿</em></button>
+      <button data-act="btnReport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h11l-2.5 4L16 12H5"/></svg><span>盘后战报</span><em>行情与晚报</em></button>
+      <button data-act="btnPicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.2V18l-3.6 2v-7.8z"/></svg><span>选股工坊</span><em>情报 / 筛选 / 事件</em></button>
+    </div>
+  </div>
+  <button class="icon-btn" id="btnInbox" title="收件箱：警报 / 早晚报 / 自选命中 / 系统消息归档">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 004 0"/>
+    </svg>
+    <i id="inboxBadge"></i>
+  </button>
+  <button class="icon-btn warn-scope" id="btnWarn" title="预警中心：盯盘规则（价格 + 情报）/ 一句话创建 / 命中记录">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+    </svg>
+    <i id="warnDot"></i>
+  </button>
+  <button class="icon-btn" id="btnSettings" title="设置：采集端、AI 模型和应用偏好" aria-label="设置">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.5 2 .9 2.3-1.2 2 3.5-1.8 1.8v2.9l1.8 1.8-2 3.5-2.3-1.2-2 .9L14 21h-4l-.6-2.6-2-.9-2.3 1.2-2-3.5 1.8-1.8v-2.9L3.1 8.7l2-3.5 2.3 1.2 2-.9L10 3z"/>
+    </svg>
+    <i id="yushangUpdateDot" aria-hidden="true" hidden></i>
+  </button>
+  <!-- Windows 无边框窗口控制（仅 .os-win 显示）：最小化/最大化/关闭 -->
+  <div id="winCtrls" class="os-win-only">
+    <button class="wc-btn" id="wcMin" title="最小化"><i></i></button>
+    <button class="wc-btn wc-max" id="wcMax" title="最大化"><i></i></button>
+    <button class="wc-btn wc-close" id="wcClose" title="关闭"><i></i></button>
+  </div>
+</header>
+
+<div id="quotes"><div class="q-track" id="qTrack"></div></div>
+
+<main id="main">
+  <aside id="focusPanel" class="hud corners">
+    <button id="navBack" title="返回上一层"><svg class="ic"><use href="#i-back"/></svg></button>
+    <div id="focusBody"></div>
+    <div class="ai-block">
+      <div class="ai-head">
+        <span class="ai-tag">AI 解读</span>
+        <span class="ai-model" id="aiModel">未配置</span>
+        <button id="aiGen">生成解读</button>
+      </div>
+      <div class="ai-body" id="aiBody"><span class="dim">选中一条情报后，可基于标题 / 摘要 / 板块 / 重要度生成 AI 解读。点击右上角齿轮配置数据源与模型。</span></div>
+    </div>
+  </aside>
+
+  <section id="stage">
+    <div id="stageBg" aria-hidden="true"></div>
+    <canvas id="radar"></canvas>
+    <!-- 叙事织机：WebGL 织锦 + 2D 文字层 + HUD / 就地卡片（仅织机图层可见，CSS opacity 交叉过渡） -->
+    <div id="loom" aria-hidden="true">
+      <canvas id="loomGL"></canvas>
+      <canvas id="loomOv"></canvas>
+      <header id="loomHud">
+        <div class="lm-brand"><b>STORY LOOM</b><span>叙事织机</span></div>
+        <div class="lm-readout">
+          <div class="lm-idle" id="lmIdle"><i class="lm-k">视窗</i><span id="lmWin" class="num">—</span><i class="lm-sep"></i><span class="lm-lvl" id="lmLvl"><em data-l="0">织锦</em><em data-l="1">叙事</em><em data-l="2">字幕</em></span></div>
+          <div class="lm-hover" id="lmHover" hidden></div>
+        </div>
+        <div class="lm-act">
+          <button id="lmReplay" class="lm-btn primary" title="回放 72h（R）"><svg viewBox="0 0 10 10" width="8" height="8"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor"/></svg><span>回放 72h</span></button>
+          <button id="lmHome" class="lm-btn" title="回到全景（0）">全景</button>
+        </div>
+      </header>
+      <div id="lmMeta" class="num"><span id="lmCounts"></span><i class="lm-sep"></i><span id="lmSrc"></span><button id="lmLegBtn" title="图例与操作">图例</button></div>
+      <div id="lmLegend">
+        <span><i class="lg-w"></i>线宽 = 滚动热度</span>
+        <span><i class="lg-c"></i>红 利好 · 绿 利空</span>
+        <span><i class="lg-f"></i>纤维流速 = 动量</span>
+        <span><i class="lg-d"></i>虚线 萌芽 · 灰 退潮</span>
+        <span><b class="ok">✓</b><b class="no">✗</b>&nbsp;信号验证（T+1d / T+30m）</span>
+        <span><i class="lg-t"></i>发丝 = 价格尾迹（腾讯分时）</span>
+        <em>滚轮缩放 · 拖拽平移 · 单击线聚焦 · 点结点展开 · 双击放大 · R 回放 · 0 全景 · Esc 返回</em>
+      </div>
+      <aside id="lmCard" hidden></aside>
+    </div>
+    <!-- 引力场 MY GRAVITY：以持仓为中心的 3D 宇宙（第 4 图层「我的」；gravity*.js + three.js，CSS opacity 交叉过渡） -->
+    <div id="gravity" aria-hidden="true">
+      <canvas id="gvGL"></canvas>
+      <div id="gvVig"></div>
+      <div id="gvLabels"></div>
+      <svg id="gvLeader"><path d=""/><circle r="0"/></svg>
+      <section id="gvHud">
+        <div class="kicker"><span class="dot"></span><b>MY GRAVITY</b><span>引力场</span><em id="gvHudDay"></em></div>
+        <div class="lbl" id="gvLblTotal">持仓总市值</div>
+        <div class="mono big" id="gvTotal">—</div>
+        <div class="row2">
+          <div><div class="lbl">今日盈亏</div><div class="mono mid" id="gvToday">—</div></div>
+          <div><div class="lbl" id="gvLblPnl">累计浮盈</div><div class="mono mid" id="gvPnl">—</div></div>
+        </div>
+        <div class="rule"></div>
+        <dl class="facts">
+          <dt>72h 触及</dt><dd><b class="mono" id="gvTouched">—</b><span id="gvTouchedSub"></span></dd>
+          <dt>净情绪</dt><dd><b class="mono" id="gvNet">—</b><span id="gvNetSub"></span></dd>
+          <dt>最大暴露</dt><dd><b id="gvMaxE">—</b><span id="gvMaxESub"></span></dd>
+          <dt>潮汐 · 集中度</dt><dd><b class="mono" id="gvTide">—</b><span id="gvTideSub"></span></dd>
+        </dl>
+      </section>
+      <nav id="gvCtrl">
+        <div class="gv-seg" id="gvSurf"><span>地表</span><button data-s="today" class="on">今日涨跌</button><button data-s="pnl">浮盈亏</button></div>
+        <button id="gvLegBtn" title="图例与操作">图例</button>
+      </nav>
+      <div id="gvMeta" class="num"></div>
+      <div id="gvBanner" hidden></div>
+      <aside id="gvLegend">
+        <div class="lg"><i class="g-ang"></i><span>轨道角度</span><em>所属板块（东财行业映射）</em></div>
+        <div class="lg"><i class="g-size"></i><span>行星尺寸</span><em>持仓市值</em></div>
+        <div class="lg"><i class="g-surf"></i><span>地表</span><em id="gvLgSurf">今日涨跌 · 亮度=幅度</em></div>
+        <div class="lg"><i class="g-atm"></i><span>大气光晕</span><em>72h 情报暴露</em></div>
+        <div class="lg"><i class="g-met"></i><span>陨石</span><em>直接命中（实时新闻即时落下）</em></div>
+        <div class="lg"><i class="g-ray"></i><span>光路</span><em>传导链间接命中</em></div>
+        <div class="lg"><i class="g-tide"></i><span>潮汐隆起</span><em>仓位集中方向</em></div>
+        <div class="hint">拖拽环绕 · 滚轮缩放 · 点击行星展开 · R 回放 · 0 回全景 · Esc 返回</div>
+      </aside>
+      <section id="gvTl">
+        <button id="gvPlay" aria-label="回放 72h"><svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10.2 6z"/></svg><span>回放 72h</span></button>
+        <div id="gvTlBody"><canvas id="gvTlCv"></canvas><div id="gvTip"></div></div>
+        <div id="gvNow"><span class="mono" id="gvClock"></span><span id="gvTitle"></span></div>
+      </section>
+      <article id="gvCard" hidden></article>
+      <section id="gvEmpty" hidden>
+        <div class="e-k">引力井是空的</div>
+        <h2>把你的持仓放进来，宇宙就会开始围着它转</h2>
+        <p class="e-sub">72 小时里有 <b class="mono" id="gvECount">—</b> 条情报从这里经过——没有一条被捕获，因为这里还不知道你持有什么。</p>
+        <div class="e-act"><button id="gvEmptyAdd" class="pri">录入第一笔持仓</button><button id="gvEmptyWatch">先加自选</button></div>
+        <div class="e-note">在右栏「持仓」录入代码、成本和股数。持仓保存在本机。</div>
+      </section>
+      <div id="gvErr"></div>
+    </div>
+    <div id="layerDock">
+      <button class="ld-btn on" data-l="radar" title="雷达层 · 实时脉冲监控">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L19 6"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button class="ld-btn" data-l="galaxy" title="星图层 · 板块星座俯瞰">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="6" cy="7" r="1.6" fill="currentColor" stroke="none"/><circle cx="17" cy="5" r="1.2" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="13" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="18" r="1.2" fill="currentColor" stroke="none"/><circle cx="5.5" cy="18.5" r="1.2" fill="currentColor" stroke="none"/>
+          <path d="M7.4 7.9 L10.6 12 M13.3 12.2 L16.6 5.8 M13.5 13.8 L17.4 17.3 M10.5 13.7 L6.8 17.8" stroke-opacity=".7"/>
+        </svg>
+      </button>
+      <button class="ld-btn" data-l="loom" title="叙事织机 · 72h 叙事线与回放">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M3 8 C8 8 9 14 13 14 S18 9 21 9"/><path d="M3 14 C7 14 9 9 12.5 9.5 S18 15 21 15" stroke-opacity=".7"/><path d="M3 19 H21" stroke-opacity=".35" stroke-dasharray="1.5 2.5"/>
+          <circle cx="13" cy="14" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button class="ld-btn ld-grav" data-l="gravity" title="我的 · 引力场（持仓宇宙）">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <ellipse cx="12" cy="13.5" rx="9.5" ry="4.2" stroke-opacity=".55"/><path d="M4 13.2 C8 18.5 16 18.5 20 13.2" stroke-opacity=".35"/>
+          <circle cx="12" cy="11" r="3.2"/><circle cx="18.6" cy="7" r="1.3" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+    </div>
+    <div id="tooltip"></div>
+    <div id="filterBar"></div>
+    <div id="stageMode"><i></i><span>--</span></div>
+    <button id="tourBtn" title="导播模式：自动巡览热点事件簇">导播</button>
+    <div id="tourCaption"></div>
+    <!-- 导演模式：电影遮幅 / 就地卡片层 / 状态胶囊 / 下三分之一字幕 / 定格观点卡 -->
+    <div id="dirLb" aria-hidden="true"><i></i><i></i></div>
+    <div id="dirLayer" aria-hidden="true"></div>
+    <div id="dirStatus" data-s="idle"><span class="orb"><i></i><i></i><i></i></span><span class="st-t">导演待命</span><span class="st-m"></span><button class="st-esc" title="中断演出，回到全景"><kbd>Esc</kbd> 回全景</button></div>
+    <div id="dirCap" aria-live="polite"></div>
+    <section id="dirVerdict" aria-live="polite"></section>
+    <div id="dirMenu" role="menu" aria-label="指着问"></div>
+    <button id="galaxyBack"><svg class="ic"><use href="#i-back"/></svg> 返回星座</button>
+    <div id="feedPanel" class="hud corners">
+      <div class="fp-h"><span class="live"></span><b>实时新闻流</b><span class="fp-n" id="fpCount">0</span><button id="yushangRecentOpen" title="查看采集端最近返回的报道（不限发布日期）">最近采集</button><button id="yushangStoriesOpen" type="button" title="按采集端事件查看各来源的报道">按事件</button><button id="fpExpand" title="展开位（覆盖雷达的完整新闻流）" aria-label="展开实时新闻流"><svg class="ic"><use href="#i-expand"/></svg></button><button id="fpToggle">收起</button></div>
+      <div id="feedList"></div>
+    </div>
+    <div id="coWrap">
+      <div id="coCard" class="hud corners">
+        <div id="coCardHead"><img src="assets/antitone-icon-cmark.png" width="15" height="15" alt="" style="display:block;border-radius:4px;opacity:.9"/><span id="coModel"></span><span class="co-note">AI 生成 · 不构成投资建议</span><button id="coHistBtn" title="历史会话（展开面板）"><svg class="ic"><use href="#i-expand"/></svg></button><button id="coClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+        <div id="coBody"></div>
+        <div id="coChips">
+          <button class="co-chip" data-q="总结今日盘面：今天最重要的三件事">今日盘面</button>
+          <button class="co-chip" data-q="我持仓的股票最近有什么风险情报">持仓风险</button>
+          <button class="co-chip" data-q="现在哪个板块/题材最热，有什么支撑">板块机会</button>
+          <button class="co-chip" data-q="最近有哪些跨市场传导的重大事件">重大事件</button>
+          <button class="co-chip" data-q="深度研报：">深度研报</button>
+        </div>
+      </div>
+      <div id="dirPre"></div>
+      <div id="coBar">
+        <button id="coBtn" title="AI 助手（⌘J）">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/>
+          </svg>
+        </button>
+        <input id="coInput" placeholder="问盘面 / 查个股 / 加自选…（Enter 发送，AI 会自己调用工具查数据）" autocomplete="off"/>
+        <button id="coDir" title="舞台演示（导演模式）：AI 在雷达上推镜头、画因果链、讲字幕，最后定格观点卡"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 9l3.5-5.5 3.2 2L6.2 11M10.5 9l3.5-5.5 3.2 2"/></svg><span>舞台</span></button>
+        <button id="coNewTopic" title="新话题：结束本场、清场重开（Esc 也可回全景）">新话题</button>
+        <button id="coSend">生成</button>
+        <button id="coPanelOpen" title="展开 AI 对话面板（历史会话 / 搜索 / 续聊）"><svg class="ic"><use href="#i-expand"/></svg></button>
+      </div>
+      <button id="coPanelBtn" title="展开 AI 对话面板">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 14l6-6 6 6"/></svg>
+        <span>AI 对话</span>
+      </button>
+    </div>
+    <div id="stageHint"><span id="fps" style="color:var(--cyd);margin-right:8px"></span>左键聚焦 · ←→ 巡航 · Ctrl 区域高亮/单击钻取 · 右键图层 · ⌘K 搜索</div>
+    <div id="radarLegend"></div>
+    <div id="phaseBar" title="盘面阶段 · 盘前/休市点我开作战室，盘后点我开战报"><i></i><b id="phaseName">--</b><span id="phaseTime">--:--</span><em id="phaseAct"></em></div>
+    <aside id="warRoom" class="hud">
+      <div class="wr-head">
+        <span class="wr-title" id="wrTitle">盘前作战室</span>
+        <span class="wr-date" id="wrDate"></span>
+        <button id="wrClose"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="wr-body" id="wrBody"></div>
+    </aside>
+    <div id="radialMenu">
+      <button class="rm-item rm0 active" data-l="radar"><b>01</b>雷达层</button>
+      <button class="rm-item rm1" data-l="galaxy"><b>02</b>星图层</button>
+      <button class="rm-item rm2" data-l="loom"><b>03</b>叙事织机</button>
+      <button class="rm-item rm3 rm-grav" data-l="gravity"><b>04</b>我的</button>
+    </div>
+    <!-- 面板页（Pane）：覆盖中间雷达面板的二级视图（左/右面板保持可见），非弹窗 -->
+    <div id="pageLayer">
+      <div class="page-pane" id="feedExpandPage">
+        <div class="page-head">
+          <button id="pageBack3" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>新闻流</b>
+          <span class="hs-tabs" role="group" aria-label="新闻流范围"><button class="hs-tab on" id="yushangFeedLive" aria-pressed="true">实时</button><button class="hs-tab" id="yushangFeedRecent" aria-pressed="false">最近采集</button><button class="hs-tab" id="yushangFeedStories" aria-pressed="false">按事件</button></span>
+          <span class="hs-tabs" id="feTier"><button class="hs-tab" id="feTierAuth" title="只看官方与权威媒体信源（快讯 / 自媒体隐藏）">权威以上</button></span>
+          <button class="hs-tab" id="yushangRecentRefresh" hidden>刷新</button>
+          <span class="page-act" id="feCount" role="status" style="font-weight:400;color:var(--tx3)"></span>
+        </div>
+        <div class="page-body feed-exp-body">
+          <p class="m-hint" id="yushangRecentHint" hidden>采集端返回的最近 50 条报道，不限发布日期或雷达准入。列表顺序由采集端决定。</p>
+          <p class="m-hint" id="yushangStoriesHint" hidden>这里显示最近 50 条报道涉及的事件；点击事件可看跨来源时间线。未归入事件的报道仍在「最近采集」。</p>
+          <div class="yushang-feed-content">
+            <div id="feList"></div>
+            <section id="yushangStoryPanel" aria-label="事件报道时间线" aria-live="polite" hidden></section>
+          </div>
+        </div>
+      </div>
+      <div class="page-pane" id="hotPage">
+        <div class="page-head">
+          <button id="pageBack5" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b id="hsTitle">异动热度</b>
+          <span class="hs-tabs" id="hsTabs">
+            <button class="hs-tab on" data-h="h24">24 小时</button>
+            <button class="hs-tab" data-h="h4">近 4h</button>
+            <button class="hs-tab" data-h="h1">近 1h</button>
+          </span>
+          <span class="hs-tabs" id="hsMkts">
+            <button class="hs-tab on" data-m="">全部</button>
+            <button class="hs-tab" data-m="cn">A股</button>
+            <button class="hs-tab" data-m="us">美股</button>
+          </span>
+          <span class="page-read"><i class="rd-dot"></i>TOP TICKERS<span id="hsCount" style="margin-left:8px;color:var(--cyd)"></span></span>
+        </div>
+        <div class="page-body"><div class="hot-pane-body" id="hotList"></div></div>
+      </div>
+      <div class="page-pane" id="watchPulsePage">
+  <div class="page-head">
+    <button class="page-back" id="pageBack8"><svg class="ic"><use href="#i-back"/></svg><span>返回</span></button>
+    <b>自选股脉冲</b><span class="page-read">WATCH PULSE · 情报驱动</span>
+    <div class="hs-tabs" id="wpTabs">
+      <button class="hs-tab on" data-t="pan">全景</button>
+      <button class="hs-tab" data-t="chart">走势</button>
+      <button class="hs-tab" data-t="news">情报聚合</button>
+    </div>
+    <button class="pk-mini" id="wpGroups" style="margin-left:auto">分组管理</button>
+  </div>
+  <div id="wpBody" class="page-body"></div>
+</div>
+<div class="page-pane" id="pickerPage">
+        <div class="page-head">
+          <button id="pageBack7" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>选股工坊</b>
+          <span class="hs-tabs" id="pickerTabs">
+            <button class="hs-tab on" data-t="a">情报选股</button>
+            <button class="hs-tab" data-t="b">条件筛选</button>
+            <button class="hs-tab" data-t="c">事件速递</button>
+          <button class="hs-tab" data-t="e">候选观察</button>
+          </span>
+          <span class="page-read"><i class="rd-dot"></i>SMART PICKER · A股</span>
+        </div>
+        <div class="page-body" style="flex-direction:column">
+          <div id="pkBar" class="pk-bar"></div>
+          <div id="pkList" class="pk-list"></div>
+        </div>
+      </div>
+      <div class="page-pane" id="breadthPage">
+        <div class="page-head">
+          <button id="pageBack6" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>市场宽度</b>
+          <span class="hs-tabs" id="bdTabs">
+            <button class="hs-tab on" data-s="up">领涨</button>
+            <button class="hs-tab" data-s="dn">领跌</button>
+          </span>
+          <span class="page-read"><i class="rd-dot"></i>BREADTH · A股</span>
+        </div>
+        <div class="page-body" style="flex-direction:column">
+          <div id="bdHero" style="padding:16px 20px 0"></div>
+          <div id="bdFull" class="bd-full-body" style="flex:1;overflow-y:auto;padding:8px 20px 12px"></div>
+          <div style="padding:0 20px 14px"><canvas id="bdCurve2" style="width:100%;height:56px;display:block"></canvas></div>
+        </div>
+      </div>
+      <div class="page-pane" id="briefHistPage">
+        <div class="page-head">
+          <button id="pageBack2" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>早午晚报</b>
+        </div>
+        <div class="yushang-brief-toolbar">
+          <div class="yushang-brief-controls" role="group" aria-label="简报来源">
+            <button class="wr-preview" id="yushangBriefPublic" type="button" aria-pressed="true">采集端公共稿</button>
+            <button class="wr-preview" id="yushangBriefPersonal" type="button" aria-pressed="false">个人档案</button>
+          </div>
+          <div class="yushang-brief-controls" id="yushangBriefToday" role="group" aria-label="查看今日期次（北京时间）">
+            <button class="wr-preview" type="button" data-brief="pre">今日早报</button>
+            <button class="wr-preview" type="button" data-brief="midday">今日午报</button>
+            <button class="wr-preview" type="button" data-brief="post">今日晚报</button>
+          </div>
+          <button class="wr-preview" id="yushangBriefRefresh" type="button">刷新公共稿</button>
+        </div>
+        <p class="yushang-brief-status" id="yushangBriefStatus" role="status"></p>
+        <div class="page-body brief-body">
+          <aside class="bh-list" id="bhList" aria-label="简报列表"></aside>
+          <section class="bh-detail" id="bhDetail"></section>
+        </div>
+      </div>
+      <div class="page-pane" id="chatHistPage">
+        <div class="page-head ch-head">
+          <button id="chatRailBtn" class="ch-ib" title="收起 / 展开会话列表（⌘B）" aria-label="收起或展开会话列表"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2.2"/><path d="M6 2.8v10.4"/></svg></button>
+          <button id="pageBack" class="ch-back" title="返回雷达">返回</button>
+          <span id="chatTitle" class="ch-title" spellcheck="false" title="点击改名">新对话</span>
+          <span id="chatKind" class="ch-kind"></span>
+          <button id="chatNew" class="ch-new" title="新对话（⌘N）"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3v10M3 8h10"/></svg>新对话<kbd>⌘N</kbd></button>
+        </div>
+        <div class="page-body">
+          <aside id="chatList" aria-label="历史会话">
+            <label class="ch-search"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="chatSearch" placeholder="搜索标题或内容" autocomplete="off"/><kbd>⌘K</kbd></label>
+            <div class="ch-tabs" id="chatTabs"><button class="on" data-f="">全部</button><button data-f="研报">研报</button><button data-f="个股">个股</button><button data-f="盘面">盘面</button></div>
+            <div id="chatListItems"></div>
+          </aside>
+          <div class="chat-pane">
+            <section id="chatDetail"></section>
+            <div id="chatInputBar">
+              <div class="ch-dock">
+                <textarea id="chatInput" rows="1" placeholder="继续追问，上下文会保留"></textarea>
+                <div class="ch-dock-row">
+                  <button class="ch-chip" data-fill="深度研报：">深度研报</button>
+                  <button class="ch-chip" data-fill="画一下 （代码） 近 120 日走势">画走势图</button>
+                  <button class="ch-chip" data-fill="对比一下 （标的） 和同行的估值">对比同行</button>
+                  <button id="chatSend" aria-label="发送">发送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="page-pane" id="inboxPage">
+        <div class="page-head">
+          <button id="pageBack9" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>收件箱</b>
+          <span class="hs-tabs" id="inboxChips">
+            <button class="hs-tab on" data-t="">全部</button>
+            <button class="hs-tab" data-t="alert">警报</button>
+            <button class="hs-tab" data-t="warn">预警</button>
+            <button class="hs-tab" data-t="brief">早晚报</button>
+            <button class="hs-tab" data-t="report">战报</button>
+            <button class="hs-tab" data-t="watch">自选</button>
+            <button class="hs-tab" data-t="director">导演</button>
+            <button class="hs-tab" data-t="film" id="inboxChipFilm">短片</button>
+            <button class="hs-tab" data-t="sys">系统</button>
+          </span>
+          <span class="page-read"><i class="rd-dot"></i>INBOX</span>
+          <button class="page-act" id="inboxReadAll">全部已读</button>
+          <button class="page-act ib-clear" id="inboxClear">清空</button>
+        </div>
+        <div class="page-body"><div id="inboxList"></div></div>
+      </div>
+      <div class="page-pane" id="warnPage">
+        <div class="page-head">
+          <button id="pageBack10" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>预警中心</b>
+          <span class="page-read"><i class="rd-dot"></i>WATCH RULES · ≤3 CLICKS</span>
+          <button class="page-act" id="wnQuota" style="font-weight:400;color:var(--tx3)" title="了解采集端情报规则"></button>
+        </div>
+        <div class="page-body"><div id="wnBody"></div></div>
+      </div>
+      <!-- 放映厅 DAILY CUT：收盘短片播放器 + 导出（film*.js） -->
+      <div class="page-pane" id="filmPage">
+        <div class="page-head">
+          <button id="pageBack11" class="page-back"><svg class="ic"><use href="#i-back"/></svg> 返回</button>
+          <b>放映厅</b>
+          <span class="fm-sub" id="fmSub">DAILY CUT</span>
+          <span class="page-read"><i class="rd-dot"></i>DAILY CUT</span>
+          <button class="page-act" id="fmSide" title="显示 / 收起分镜列表">分镜</button>
+        </div>
+        <div class="page-body fm-body">
+          <section class="fm-stage" id="fmStage">
+            <canvas id="fmCv" width="1920" height="1080"></canvas>
+            <div class="fm-big" id="fmBig"><span></span></div>
+            <button class="fm-unmute" id="fmUnmute">声音未开启 · 点此开启</button>
+            <div class="fm-msg" id="fmMsg"></div>
+            <div class="fm-rec" id="fmRec"><span class="dot"></span><span id="fmRecTxt">导出中</span><span class="bar"><i id="fmRecBar"></i></span><button id="fmRecCancel">取消</button></div>
+          </section>
+          <aside class="fm-edl-wrap">
+            <h3>分镜</h3>
+            <div class="fm-edl-sub" id="fmEdlSub">导入本地片单后，点击分镜跳转</div>
+            <div id="fmEdl"></div>
+          </aside>
+        </div>
+        <div class="fm-bar">
+          <button class="fm-pp" id="fmPP" title="播放 / 暂停（空格）"></button>
+          <div class="fm-tc" id="fmTc"><b>00:00.0</b> / 00:00</div>
+          <div class="fm-scrub" id="fmScrub"><div class="segs" id="fmSegs"></div><div class="beats" id="fmBeats"></div><div class="fill" id="fmFill"></div><div class="head" id="fmHead"></div></div>
+          <div class="fm-grp">
+            <div class="fm-seg" id="fmAspect"><button data-a="16:9" class="on">16:9</button><button data-a="9:16">9:16</button></div>
+            <button class="fm-tg on" id="fmMusic" title="程序化配乐（100 BPM，切点对齐小节线）">配乐</button>
+            <button class="fm-tg on" id="fmVoice" title="播放随片导入的本地旁白">朗读</button>
+            <button class="fm-tg" id="fmHide" title="持仓镜头隐藏金额（所见即所导）">隐藏金额</button>
+            <button class="fm-exp" id="fmExp">导出视频</button>
+          </div>
+          <div class="fm-pop" id="fmExpPop">
+            <div class="fm-pop-h">导出 MP4</div>
+            <div class="fm-pop-row"><span>画幅</span><span class="fm-seg"><button data-a="16:9">16:9 横屏</button><button data-a="9:16">9:16 竖屏</button></span></div>
+            <label class="fm-pop-row" id="fmXHold"><span>隐藏金额</span><input type="checkbox" id="fmXHide" checked></label>
+            <label class="fm-pop-row"><span>配乐</span><input type="checkbox" id="fmXMusic" checked></label>
+            <label class="fm-pop-row"><span>朗读</span><input type="checkbox" id="fmXVoice" checked></label>
+            <div class="fm-pop-eng" id="fmXEng">检测编码能力…</div>
+            <button class="fm-exp fm-go" id="fmXGo">开始导出</button>
+            <div class="fm-pop-note">保存到「下载」· 持仓镜头在本机渲染</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="rail">
+    <div class="card hud corners">
+      <div class="card-h"><span class="live"></span><b>市场情绪</b><span class="more">SENTIMENT</span></div>
+      <canvas id="gaugeCv"></canvas>
+      <div id="curveWrap" class="on"><canvas id="sentCurve" style="width:100%;height:64px"></canvas></div>
+      <div class="sent-row"><span id="sentVal">—</span><span id="sentLabel">暂无标注</span><span id="sentN" class="sent-n" title="参与指数计算的新闻样本数（6h 窗口）"></span></div>
+      <div class="phase-row" id="phaseRow" title="情绪周期：连板梯队驱动（高度/宽度/晋级率），EMA+2日确认，弱市否决"><span class="ph-lb">情绪周期</span><span class="ph-badge" id="phaseBadge">—</span><span class="ph-sub" id="phaseSub"></span></div>
+    </div>
+    <div class="card hud corners">
+      <div class="card-h"><span class="live"></span><b>异动热度</b><span class="more">TOP TICKERS</span><button class="dg-info" id="hotMore" title="查看完整榜单（近1h/4h/24h）">›</button></div>
+      <div id="hotBody"></div>
+    </div>
+    <div class="card hud corners">
+      <div class="card-h"><span class="live"></span><b>市场宽度</b><span class="bf-asof" id="breadthAsOf"></span><button class="dg-info" id="breadthMore" title="查看全部行业 + 4h 宽度趋势">›</button></div>
+      <div id="breadthBody"></div>
+    </div>
+    <div class="card hud corners" id="secPanCard">
+      <div class="card-h"><span class="live"></span><b>板块全景</b>
+        <span class="w-tabs"><button class="sec-tab w-tab on" data-t="sec">板块</button><button class="sec-tab w-tab" data-t="theme">题材</button></span>
+        <button class="dg-info" id="secInfo" title="字段说明">i</button>
+        <button class="dg-info" id="secMore" title="展开全部板块">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 4l8 8-8 8"/></svg>
+        </button></div>
+      <div id="secLegend">
+        <div><b>情绪</b>：近 2h 板块新闻情绪加权均值（红利好/绿利空），按金融相关度加权</div>
+        <div><b>行情</b>：板块代表 ETF 实时涨跌（如 金融→券商ETF 512000；宏观/制造/材料暂无映射）</div>
+        <div><b>量/险</b>：窗口内新闻条数 / 高重要度利空条目数</div>
+        <div><b>三窗</b>：题材 2h/24h/7d 新闻量按小时折算强度（柱左→右），箭头 = 2h 相对 24h 升温↑/降温↓</div>
+        <div><b>生命周期</b>：按三窗强度 + quality（imp≥4 占比）划分 发酵/主升/高潮/退潮 四阶段</div>
+        <div><b>点击行</b>：钻取该板块星图（无事件簇时显示板块简报）</div>
+      </div>
+      <div id="secBody"></div>
+    </div>
+    <div class="card hud corners">
+      <div class="card-h"><span class="live"></span><b>自选股脉冲</b>
+        <span class="bf-asof rt" id="watchAsOf"></span>
+        <span class="w-tabs"><button class="w-tab on" data-t="watch">自选</button><button class="w-tab" data-t="pos">持仓</button></span>
+        <button class="dg-info" id="watchMore" title="展开自选股脉冲（走势/情报聚合/分组）">›</button>
+      </div>
+      <div id="watchBody"></div>
+      <div class="w-add" id="wAdd">+ 添加自选</div>
+      <div class="w-addbox" id="wAddBox">
+        <input id="wAddInput" placeholder="代码 / 名称 / 拼音，如 600519 或 茅台" autocomplete="off"/>
+        <span id="posFields"><input id="posCost" placeholder="成本价" type="number" step="0.01"/><input id="posShares" placeholder="股数" type="number"/></span>
+        <button id="wAddGo">添加</button>
+        <div id="wSug"></div>
+      </div>
+    </div>
+    <div class="card hud corners">
+      <div class="card-h"><span class="live"></span><b>财经日历</b><span class="more">CALENDAR</span></div>
+      <div class="cal-tabs">
+        <button class="cal-f on" data-m="">全部</button><button class="cal-f" data-m="cn">A股</button><button class="cal-f" data-m="hk">港股</button><button class="cal-f" data-m="us">美股</button><button class="cal-f" data-m="global">宏观</button>
+      </div>
+      <div id="calBody"></div>
+      <button id="calMore">加载更多</button>
+    </div>
+  </aside>
+</main>
+
+<footer id="ticker"><div class="tape-track" id="tapeTrack"></div></footer>
+
+<div id="allSecOverlay" class="ovl">
+  <div class="ovl-panel hud corners" style="width:580px">
+    <div class="ovl-head">
+      <span class="ovl-title">全部板块</span>
+      <span class="ovl-sub">近 2 小时 · 服务端聚合口径</span>
+      <button class="ovl-x" id="allSecClose"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="sec-head" style="padding:10px 16px 6px"><span>板块</span><span>情绪</span><span>行情</span><span>量/险</span></div>
+    <div class="ovl-body" id="allSecRows"></div>
+  </div>
+</div>
+<div id="bodyOverlay" class="ovl">
+  <div class="ovl-panel modal hud corners" style="width:660px">
+    <div class="m-title"><span id="bodyTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">新闻全文</span><button class="ovl-x" id="bodyClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="bodyContent" class="body-view"></div>
+  </div>
+</div>
+<div id="wpKlineOverlay" class="ovl">
+  <div class="ovl-panel modal hud corners" style="width:92vw;max-width:1180px">
+    <div class="m-title"><span id="wpKlineTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">K线大图</span><button class="ovl-x" id="wpKlineClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <canvas id="wpKlineBig" style="width:100%;height:56vh"></canvas>
+  </div>
+</div>
+<div id="wpGroupOverlay" class="ovl">
+  <div class="ovl-panel modal hud corners" style="width:430px">
+    <div class="m-title">自选分组管理<button class="ovl-x" id="wpGroupClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="m-hint" style="margin:0 0 12px">组用于「自选股脉冲」筛选与分组；每只自选可在全景行内选择归属组。</div>
+    <div id="wpGroupList"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input class="pk-inp" id="wpGroupName" placeholder="新组名…" style="flex:1;width:auto">
+      <button class="m-test" id="wpGroupAdd">添加组</button>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn-primary wp-done" style="width:auto;padding:0 22px;margin:0">完成</button></div>
+  </div>
+</div>
+<div id="pkSaveOverlay" class="ovl">
+  <div class="ovl-panel modal hud corners" style="width:380px">
+    <div class="m-title">保存选股方案<button class="ovl-x" id="pkSaveClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="m-hint" style="margin:0 0 12px">保存当前模式（{{mode}}）、排序、量能开关与筛选条件——之后从下拉框一键恢复。</div>
+    <label>方案名称<input id="pkSaveName" maxlength="16" placeholder="如：大票热点（500 亿+换手 3%）"/></label>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px">
+      <button class="m-test" id="pkSaveCancel">取消</button>
+      <button class="btn-primary" id="pkSaveGo" style="width:auto;padding:0 24px;margin:0">保存</button>
+    </div>
+  </div>
+</div>
+<div id="scrOverlay">
+  <div class="scr-panel hud corners">
+    <div class="m-title">全 A 选股筛选<button id="scrClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="scr-form">
+      <label>市值 &gt; <input id="scrMc" type="number" placeholder="0"/> 亿</label>
+      <label>市盈率 <input id="scrPeMin" type="number" placeholder="最小"/> ~ <input id="scrPeMax" type="number" placeholder="最大"/></label>
+      <label>市净率 &lt; <input id="scrPb" type="number" placeholder="99"/></label>
+      <label>换手 &gt; <input id="scrTo" type="number" placeholder="0"/>%</label>
+      <label>涨幅 <input id="scrChgMin" type="number" placeholder="最小"/> ~ <input id="scrChgMax" type="number" placeholder="最大"/>%</label>
+      <label>行业 <select id="scrInds"></select></label>
+      <button class="btn-primary" id="scrGo">筛选</button>
+    </div>
+    <div class="scr-count" id="scrCount"></div>
+    <div id="scrRows"></div>
+  </div>
+</div>
+<div id="anaOverlay">
+  <div class="scr-panel hud corners" style="width:680px">
+    <div class="m-title">深度分析<button id="anaClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="scr-form">
+      <label>范围
+        <select id="anaRange">
+          <option value="0">今天</option>
+          <option value="3" selected>近 3 天</option>
+          <option value="7">近 7 天</option>
+        </select>
+      </label>
+      <label>板块
+        <select id="anaSec">
+          <option value="">全部板块</option>
+          <option value="sector.technology">科技</option>
+          <option value="sector.financials">金融</option>
+          <option value="sector.energy">能源</option>
+          <option value="sector.healthcare">医药</option>
+          <option value="sector.consumer">消费</option>
+          <option value="sector.real_estate">地产</option>
+          <option value="sector.defense">军工</option>
+          <option value="sector.new_energy">新能源</option>
+          <option value="sector.industrials">工业</option>
+          <option value="sector.materials">原材料</option>
+          <option value="sector.macro">宏观</option>
+        </select>
+      </label>
+      <label>关键词<input id="anaQ" placeholder="可选：名称/代码/题材词" autocomplete="off"/></label>
+      <label>重要度
+        <select id="anaImp">
+          <option value="0">全部</option>
+          <option value="3">≥3</option>
+          <option value="4">≥4</option>
+          <option value="5">仅 5</option>
+        </select>
+      </label>
+      <button class="btn-primary" id="anaGo">开始分析</button>
+    </div>
+    <div class="ana-stats" id="anaStats"></div>
+    <div id="anaBars"></div>
+    <div id="anaRows"></div>
+  </div>
+</div>
+<div id="cmdOverlay"><div class="cmd-panel hud corners">
+  <input id="cmdInput" placeholder="输入命令或关键词…（↑↓ 选择，Enter 执行）" autocomplete="off"/>
+  <div id="cmdList"></div>
+</div></div>
+<div id="alertFx"><div class="flash"></div><div class="ring"></div></div>
+<div id="toastWrap"></div>
+
+<div id="briefOverlay">
+  <div class="bf-card hud corners">
+    <div class="bf-head">
+      <span class="bf-title" id="bfTitle">盘前早报</span>
+      <span class="bf-date" id="bfDate"></span>
+      <button id="bfSpeak" title="语音播报">播报</button>
+      <button id="bfClose"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="bf-text yushang-brief-text" id="bfText"></div>
+    <div class="bf-sec" id="bfSec1">隔夜外盘</div>
+    <div class="bf-quotes" id="bfQuotes"></div>
+    <div class="bf-sec" id="bfSec2">今日日历重点</div>
+    <div id="bfCal"></div>
+    <div class="bf-sec" id="bfSec3">重大事件簇</div>
+    <div id="bfTop"></div>
+    <div class="bf-sec" id="bfSec4">自选股命中</div>
+    <div id="bfWatch"></div>
+  </div>
+</div>
+
+
+
+<div id="reportOverlay">
+  <div class="bf-card hud corners rp-card" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <div class="bf-head">
+      <span class="bf-title" id="rpTitle">盘后战报</span>
+      <span class="bf-date" id="rpDate"></span>
+      <button id="rpClose" type="button" aria-label="关闭战报"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="rp-toolbar">
+      <label for="rpDay">日期</label><input id="rpDay" type="date" lang="zh-CN">
+      <button id="rpRefresh" type="button">刷新</button>
+    </div>
+    <div id="rpMarketStatus" role="status"></div>
+    <div id="rpBody"></div>
+    <div class="bf-sec">公共晚报</div>
+    <section id="rpBrief" class="yushang-report-brief" aria-label="公共晚报" aria-live="polite"></section>
+    <section id="rpPersonal" aria-label="桌面个人补稿"></section>
+    <div class="rp-foot" hidden>
+      <button id="rpSpeak" title="语音播报：大盘 + 短线四数 + 自选亮点（200 字内）">语音播报</button>
+      <button id="rpFilm" title="放映厅：收盘 45 秒市场短片">▶ 今日短片</button>
+      <span class="rp-note">主服务盘后行情 · 最近 30 日</span>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- 移动推送配置指南 -->
+<dialog id="pushGuideOverlay" aria-labelledby="yushangPushGuideTitle">
+    <div class="yushang-settings-section-head"><h2 id="yushangPushGuideTitle">Webhook 配置指南</h2><button type="button" class="yushang-service-button" id="pgClose" autofocus>关闭</button></div>
+    <div class="set-tabs" id="pgTabs">
+      <button class="set-tab on" data-g="feishu">飞书群机器人</button>
+      <button class="set-tab" data-g="wecom">企业微信群机器人</button>
+      <button class="set-tab" data-g="dingtalk">钉钉群机器人</button>
+    </div>
+    <div class="pg-body" id="pgBody"></div>
+</dialog>
+
+<div id="setOverlay">
+  <div class="modal set-panel" role="dialog" aria-modal="true" aria-labelledby="setMainTitle">
+    <aside class="set-side">
+      <div class="yushang-settings-brand">
+        <span class="yushang-settings-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.4 4.8 14.6 4.8 15.4 7.1 17.6 8.4 20 8 22 12 20 16 17.6 15.6 15.4 16.9 14.6 19.2 9.4 19.2 8.6 16.9 6.4 15.6 4 16 2 12 4 8 6.4 8.4 8.6 7.1Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8"/></svg></span>
+        <span>设置<span class="yushang-settings-product">Antitone PULSE</span></span>
+      </div>
+      <nav class="set-nav" aria-label="设置项目">
+        <div class="yushang-settings-group" aria-hidden="true">连接与服务</div>
+        <button type="button" class="set-tab on" data-t="data" data-name="采集端" aria-current="true"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M6.5 7h1m-1 10h1"/></svg>采集端</button>
+        <button class="set-tab" data-t="ai" data-name="AI 模型"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>AI 模型</button>
+        <button class="set-tab" data-t="push" data-name="个人推送"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 004 0"/></svg>个人推送</button>
+        <div class="yushang-settings-group" aria-hidden="true">本机偏好</div>
+        <button class="set-tab" data-t="snd" data-name="声音"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>声音</button>
+        <button class="set-tab" data-t="ui" data-name="展示"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>展示</button>
+        <button class="set-tab" data-t="keys" data-name="快捷键"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg>快捷键</button>
+      </nav>
+      <button type="button" class="set-back" id="setBack"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>返回主界面</button>
+    </aside>
+    <div class="set-main">
+      <div class="set-main-head"><h1 id="setMainTitle" tabindex="-1">采集端</h1><button type="button" id="setClose" title="关闭设置 (Esc)" aria-label="关闭设置"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="set-body" id="yushangSettingsBody">
+    <div class="set-card on" data-c="data">
+      <fieldset class="yushang-connection-modes" aria-label="采集端连接方式">
+        <label>
+          <input id="yushangServicesTab" type="radio" name="yushangConnectionMode" value="self" checked aria-controls="yushangConnectionBox yushangServiceSection"/>
+          <span>自建服务</span>
+        </label>
+        <label>
+          <input id="yushangMarketTab" type="radio" name="yushangConnectionMode" value="market" aria-controls="yushangMarketList"/>
+          <span>采集服务市场</span>
+        </label>
+      </fieldset>
+      <section id="yushangConnectionBox" aria-labelledby="yushangPrimaryServiceTitle">
+        <header class="yushang-connection-head">
+          <div>
+            <h2 class="yushang-service-title" id="yushangPrimaryServiceTitle">主采集服务</h2>
+            <p class="yushang-service-hint">新闻、行情、预警、公共简报与桌面更新。</p>
+          </div>
+          <span id="yushangCollectorConnection" role="status">读取中</span>
+        </header>
+        <div id="yushangProviderActive" hidden>
+          <h3 id="yushangProviderName"></h3>
+          <p class="yushang-service-hint" id="yushangProviderNote"></p>
+          <button type="button" class="yushang-service-button" id="yushangProviderBack">切回自建主服务</button>
+        </div>
+        <div id="yushangProviderSelf">
+          <div class="yushang-settings-form-row">
+            <label id="yushangCollectorExternalTitle" for="cfgNhBase">采集端地址</label>
+            <input id="cfgNhBase" type="url" placeholder="http://127.0.0.1:8101" autocomplete="off" spellcheck="false" aria-describedby="nhHelp nhResult"/>
+          </div>
+          <div class="yushang-settings-form-row">
+            <div class="yushang-connection-key-label"><label for="cfgNhKey">访问密钥</label><span id="yushangAccessNote">未填写</span></div>
+            <div id="yushangAccessOptions" class="yushang-key-field">
+              <input id="cfgNhKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="yushangAccessHelp yushangLanWarning"/>
+            </div>
+          </div>
+          <p class="m-hint" id="yushangLanWarning" hidden>HTTP 明文传输密钥和数据，公网推荐使用 HTTPS。</p>
+          <div class="yushang-address-actions">
+            <button id="nhTest" class="yushang-service-button" type="button" disabled>测试连接</button>
+            <button id="yushangSavedLocalAdmin" class="yushang-service-button" type="button" hidden>打开本机管理后台</button>
+            <button id="yushangCollectorRevert" class="yushang-service-button" type="button" hidden>撤销修改</button>
+            <button id="yushangCollectorUseLocal" class="yushang-service-button" type="button" hidden>恢复默认地址</button>
+          </div>
+          <details class="yushang-settings-details yushang-connection-help">
+            <summary>地址与密钥说明</summary>
+            <p class="m-hint" id="nhHelp">填写自建采集端的域名或 IP 根地址，包含 http:// 或 https://，不带 /admin。</p>
+            <p class="m-hint" id="yushangAccessHelp">密钥由这台采集端签发，不是 AI 模型密钥。可先保存地址，再填写密钥以同步新闻、标注与公共简报。</p>
+          </details>
+        </div>
+        <div class="m-result" id="nhResult" role="status"></div>
+      </section>
+      <section id="yushangServiceSection" aria-labelledby="yushangServiceTitle">
+        <div class="yushang-service-head">
+          <div>
+            <h2 class="yushang-service-title" id="yushangServiceTitle">附加新闻服务</h2>
+            <p class="yushang-service-hint">只读取新闻与事件。最多 5 个，保存后生效。</p>
+          </div>
+          <button id="yushangServiceAdd" class="yushang-service-button" type="button" disabled><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9m-4.5-4.5h9"/></svg>添加服务</button>
+        </div>
+        <ul id="yushangServiceList" class="yushang-service-list" aria-label="附加新闻服务"></ul>
+        <p id="yushangServiceEmpty" class="yushang-service-empty"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M6.5 8h7m-7 4H11"/></svg>当前仅从主服务接收新闻</p>
+        <p id="yushangServiceNotice" class="yushang-service-hint" role="status" hidden></p>
+      </section>
+      <section id="yushangMarketList" aria-labelledby="yushangMarketTitle" hidden>
+        <h2 class="yushang-service-title" id="yushangMarketTitle">供应商列表</h2>
+        <ul id="yushangProviderRows" aria-label="可选供应商"></ul>
+        <div class="yushang-market-empty" id="yushangProviderEmpty">
+          <p>暂未开放</p>
+          <p class="yushang-service-hint">目前可在「自建服务」连接你信任的采集端。</p>
+        </div>
+      </section>
+      <dialog id="yushangProviderDialog" class="yushang-service-dialog" aria-labelledby="yushangProviderTitle" aria-describedby="yushangProviderDetails">
+        <form id="yushangProviderForm" autocomplete="off" novalidate>
+          <h2 id="yushangProviderTitle">选择主服务</h2>
+          <p id="yushangProviderDetails" class="yushang-service-hint"></p>
+          <label class="yushang-service-field" id="yushangProviderKeyField" for="yushangProviderKey">供应商访问密钥
+            <input type="password" id="yushangProviderKey" autocomplete="new-password" autocapitalize="off" spellcheck="false"/>
+          </label>
+          <p class="yushang-service-error" role="alert" id="yushangProviderError"></p>
+          <div class="yushang-service-dialog-actions">
+            <button type="button" class="yushang-service-button" id="yushangProviderCancel">取消</button>
+            <button type="submit" class="yushang-service-button yushang-service-primary" id="yushangProviderConfirm">设为主服务</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="yushangServiceDialog" class="yushang-service-dialog" aria-labelledby="yushangServiceDialogTitle">
+        <form id="yushangServiceForm" method="dialog" novalidate autocomplete="off">
+          <h2 id="yushangServiceDialogTitle">添加新闻服务</h2>
+          <label class="yushang-service-field" for="yushangServiceName">服务名称
+            <input id="yushangServiceName" type="text" placeholder="例如：研究组快讯" maxlength="64" required autofocus/>
+          </label>
+          <label class="yushang-service-field" for="yushangServiceBase">采集端地址
+            <input id="yushangServiceBase" type="url" placeholder="https://collector.example.com" spellcheck="false" autocapitalize="off" aria-describedby="yushangServiceBaseHint" required/>
+          </label>
+          <p id="yushangServiceBaseHint" class="yushang-service-hint">可填 HTTP 或 HTTPS 域名、IP 根地址，不含 /admin。HTTP 明文传输。</p>
+          <label class="yushang-service-field" for="yushangServiceKey">访问密钥
+            <input id="yushangServiceKey" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-describedby="yushangServiceKeyHint"/>
+          </label>
+          <p id="yushangServiceKeyHint" class="yushang-service-hint">请填写该采集端签发的密钥。</p>
+          <label class="yushang-service-enabled"><input id="yushangServiceEnabled" type="checkbox" checked/> 保存配置后启用</label>
+          <p id="yushangServiceError" class="yushang-service-error" role="alert"></p>
+          <div class="yushang-service-dialog-actions">
+            <button id="yushangServiceCancel" class="yushang-service-button" type="button">取消</button>
+            <button id="yushangServiceApply" class="yushang-service-button yushang-service-primary" type="submit">添加到列表</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="yushangServiceRemoveDialog" class="yushang-service-dialog" aria-labelledby="yushangServiceRemoveTitle" aria-describedby="yushangServiceRemoveMessage">
+        <h2 id="yushangServiceRemoveTitle">移除新闻服务？</h2>
+        <p id="yushangServiceRemoveMessage"></p>
+        <div class="yushang-service-dialog-actions">
+          <button id="yushangServiceRemoveCancel" class="yushang-service-button" type="button" autofocus>取消</button>
+          <button id="yushangServiceRemoveConfirm" class="yushang-service-button yushang-service-remove" type="button">确认移除</button>
+        </div>
+      </dialog>
+    </div>
+    <div class="set-card" data-c="push">
+      <p class="yushang-settings-intro">每个群单独选择订阅。桌面退出或电脑休眠时暂停发送。涉及持仓的提醒，请使用仅自己可见的群。</p>
+      <div class="yushang-settings-section-head"><h2>主渠道</h2><button class="m-test" id="pushHelp" type="button" title="各平台 Webhook 配置指南">配置指南</button></div>
+      <div class="yushang-settings-surface">
+        <label class="m-check"><input type="checkbox" id="pushOn"/> 自动推送（所有渠道）</label>
+        <p class="m-hint" id="yushangNotifyStatus" role="status"></p>
+        <div class="yushang-notify-grid">
+          <label>平台
+            <select id="pushPlatform">
+              <option value="wecom">企业微信群机器人</option>
+              <option value="feishu">飞书群机器人</option>
+              <option value="dingtalk">钉钉群机器人</option>
+            </select>
+          </label>
+          <div><label for="pushUrl">Webhook 地址</label><div class="yushang-key-field"><input id="pushUrl" type="password" placeholder="https://群机器人地址" autocomplete="off" spellcheck="false" inputmode="url"/></div></div>
+        </div>
+        <div class="yushang-settings-inline"><button class="m-test" id="pushTest" type="button" aria-describedby="yushangPushTestHint" disabled>发送测试消息</button><p class="m-hint" id="yushangPushTestHint">请先保存平台和机器人地址。</p></div>
+        <div class="m-result" id="pushResult" role="status"></div>
+        <details class="yushang-settings-details yushang-notify-subscriptions" open>
+          <summary>主渠道订阅</summary>
+          <div id="yushangNotifyKinds" class="yushang-notify-kind-groups">
+            <fieldset>
+              <legend>市场情报</legend>
+              <div class="yushang-notify-choices">
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="pre"/> 公共早报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="midday"/> 公共午报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="post"/> 公共晚报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="close"/> 盘后战报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="major"/> 重大市场情报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="sector"/> 题材与板块异动</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="calendar"/> 财经日历提醒</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>我的关注</legend>
+              <div class="yushang-notify-choices">
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="holding"/> 持仓重要情报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="watchlist"/> 自选重要情报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="industry"/> 关注行业情报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="chain"/> 产业链关联情报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="intel"/> 自定义情报预警</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="offline"/> 离线情报摘要</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>行情与风险</legend>
+              <div class="yushang-notify-choices">
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="price"/> 价格／涨跌幅预警</label>
+                <label class="m-check" title="已订阅价格／涨跌幅时，无需单独订阅"><input type="checkbox" data-yushang-push-kind="pct"/> 仅涨跌幅预警</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="tp"/> 止盈提醒</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="sl"/> 止损提醒</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="move"/> 自选与持仓异动</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="limit"/> 涨跌停与炸板</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="common"/> 多只持仓关联同一事件</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="weight"/> 持仓集中度过高</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="dayloss"/> 单日亏损超阈值</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="drawdown"/> 组合日内回撤</label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>AI 分析</legend>
+              <div class="yushang-notify-choices">
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="flash"/> 盘中快评</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="research"/> 个人研报完成</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="briefing"/> 个人手动简报</label>
+                <label class="m-check"><input type="checkbox" data-yushang-push-kind="taskfail"/> 个人任务失败</label>
+              </div>
+            </fieldset>
+          </div>
+        </details>
+      </div>
+      <section aria-labelledby="yushangNotifyRoutesTitle" class="yushang-notify-block">
+        <div class="yushang-settings-section-head"><h2 id="yushangNotifyRoutesTitle">附加渠道</h2></div>
+        <div class="yushang-settings-surface">
+          <p class="m-hint">每个平台只能用一次；最多再添加两个。新渠道默认不订阅任何通知。</p>
+          <div id="yushangNotifyRoutes"></div>
+          <div class="yushang-notify-add">
+            <label>附加平台<select id="yushangNotifyAddPlatform"><option value="">选择平台</option></select></label>
+            <button class="m-test" id="yushangNotifyAdd" type="button" disabled>添加渠道</button>
+          </div>
+          <p class="m-hint" id="yushangNotifyRouteChanges" role="status"></p>
+        </div>
+        <template id="yushangNotifyRouteTemplate">
+          <section class="yushang-notify-route">
+            <div class="yushang-settings-section-head"><h3 data-yushang-notify-route-title></h3><button class="m-test" type="button" data-yushang-notify-remove>移除渠道</button></div>
+            <label>Webhook 地址<input type="password" data-yushang-notify-address placeholder="https://群机器人地址" autocomplete="new-password" spellcheck="false" inputmode="url"/></label>
+            <p class="m-hint" data-yushang-notify-route-hint></p>
+            <div class="yushang-settings-inline">
+              <button class="m-test" data-yushang-notify-test type="button" disabled>发送测试消息</button>
+              <p class="m-hint" data-yushang-notify-test-hint></p>
+            </div>
+            <details class="yushang-settings-details yushang-notify-subscriptions">
+              <summary>渠道订阅</summary>
+              <div data-yushang-notify-route-kinds></div>
+            </details>
+          </section>
+        </template>
+      </section>
+      <fieldset class="yushang-push-section">
+        <legend>所有渠道 · 北京时间</legend>
+        <div class="yushang-notify-grid">
+          <label>推送开始<input id="yushangPushStart" type="time" value="00:00" step="60" required/></label>
+          <label>推送结束<input id="yushangPushEnd" type="time" value="00:00" step="60" required/></label>
+        </div>
+        <p class="m-hint">起止相同代表全天；开始晚于结束则跨午夜。时段外不发送。</p>
+        <div class="yushang-notify-grid yushang-notify-gap">
+          <label>同类提醒合并间隔（分钟）<input id="yushangNotifyMerge" type="number" min="0" max="240" step="1" value="30" inputmode="numeric"/></label>
+          <label>财经日历提前提醒（分钟）<input id="yushangNotifyCalendar" type="number" min="1" max="1440" step="1" value="15" inputmode="numeric"/></label>
+        </div>
+        <p class="m-hint">合并间隔设为 0 表示不合并。日历提醒仅适用于已订阅渠道。</p>
+        <label class="m-check yushang-notify-gap"><input type="checkbox" id="yushangNotifyCatchup"/> 恢复后补发当天新发布的公共报告</label>
+        <p class="m-hint">只在已订阅且恢复连接后补发当天的公共早午晚报。首次启用不补历史。未订阅的资讯、过期行情不补发。</p>
+      </fieldset>
+      <details class="yushang-settings-details yushang-notify-details" open>
+        <summary>发送内容与隐私</summary>
+        <div class="yushang-settings-surface">
+          <p class="m-hint">以下设置对所有渠道生效。推送会离开本机，群成员可看到。默认只发简短提醒，不发送下列私人字段。</p>
+          <div class="yushang-notify-grid yushang-notify-gap">
+            <label>消息详情<select id="yushangNotifyLevel">
+              <option value="minimal">最少 · 简短提醒</option><option value="standard">标准 · 含摘要</option><option value="detail">详细 · 含可用细节</option>
+            </select></label>
+            <label>公共报告发送方式<select id="yushangNotifyReport" aria-describedby="yushangNotifyReportHelp">
+              <option value="notice">仅更新提醒</option><option value="summary">发送摘要</option><option value="full">发送全文</option>
+            </select></label>
+          </div>
+          <p class="m-hint" id="yushangNotifyReportHelp">最少模式仅提醒。公共早午晚报来自主服务，不另调 AI；全文分段，超过 8 段改发摘要。盘后战报和个人报告不发全文。</p>
+          <fieldset class="yushang-notify-fieldset yushang-notify-gap">
+            <legend>允许发送的私人字段</legend>
+            <p class="m-hint">仅标准和详细模式会附带勾选字段。请留意：价格和收益率也可能让群成员推断持仓成本。</p>
+            <div class="yushang-notify-choices">
+              <label class="m-check"><input type="checkbox" data-yushang-notify-privacy="cost"/> 持仓成本</label>
+              <label class="m-check"><input type="checkbox" data-yushang-notify-privacy="shares"/> 持仓数量</label>
+              <label class="m-check"><input type="checkbox" data-yushang-notify-privacy="pnl"/> 盈亏金额</label>
+              <label class="m-check"><input type="checkbox" data-yushang-notify-privacy="account"/> 账户金额</label>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+      <details class="yushang-settings-details yushang-notify-details">
+        <summary>情报筛选与组合风险</summary>
+        <p class="m-hint">行情类仅依据有效报价，桌面休眠期间不监控。快速异动比较近 5 分钟内的可用样本；涨跌停与炸板需采集端提供可靠限价或同日板池，不保证捕获瞬间变化。</p>
+        <div class="yushang-settings-surface">
+          <div class="yushang-notify-grid">
+            <label>情报重要度下限<select id="yushangNotifyImportance">
+              <option value="4">重要及以上（4–5）</option><option value="5">仅最高级（5）</option>
+            </select></label>
+            <label>关注行业<input id="yushangNotifyInterests" type="text" spellcheck="false" aria-describedby="yushangNotifyInterestsHelp" placeholder="例如：半导体、新能源"/></label>
+          </div>
+          <p class="m-hint" id="yushangNotifyInterestsHelp">用顿号或逗号分隔，最多 20 项。这里只设置关注范围，不会自动勾选订阅。</p>
+          <fieldset class="yushang-notify-fieldset yushang-notify-gap">
+            <legend>账户金额与风险阈值</legend>
+            <p class="m-hint" id="yushangNotifyAccountHelp">仅在本机按人民币持仓估算。填总资产只算集中度；填可用现金则加上登记持仓市值，并监测日内亏损和回撤。0 表示未填写。仅勾选「账户金额」才允许发送组合总额。</p>
+            <div class="yushang-notify-grid yushang-notify-gap">
+              <label>账户口径<select id="yushangNotifyRiskMode" aria-describedby="yushangNotifyAccountHelp">
+                <option value="none">不用账户金额</option><option value="cash">填入可用现金</option><option value="total">填入账户总额</option>
+              </select></label>
+              <label>账户金额（元）<input data-yushang-notify-risk="amount" type="number" min="0" max="1000000000000" step="any" value="0" inputmode="decimal"/></label>
+              <label>单股占比（%）<input data-yushang-notify-risk="single" type="number" min="0.1" max="100" step="any" value="30" inputmode="decimal"/></label>
+              <label>行业占比（%）<input data-yushang-notify-risk="sector" type="number" min="0.1" max="100" step="any" value="50" inputmode="decimal"/></label>
+              <label>单日亏损（%）<input data-yushang-notify-risk="daily" type="number" min="0.1" max="100" step="any" value="5" inputmode="decimal"/></label>
+              <label>组合回撤（%）<input data-yushang-notify-risk="drawdown" type="number" min="0.1" max="100" step="any" value="10" inputmode="decimal"/></label>
+              <label>快速异动（%）<input data-yushang-notify-risk="move" type="number" min="0.1" max="100" step="any" value="3" inputmode="decimal"/></label>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+      <details class="yushang-settings-details yushang-notify-details">
+        <summary>近期发送记录</summary>
+        <p class="m-hint">记录仅保存在本机，不含目标地址、证券代码、正文或平台回执。结果未知时，请到群里核对。</p>
+        <p class="m-hint" id="yushangPushEmpty">暂无发送记录。</p>
+        <ul id="yushangPushRecent" class="yushang-push-recent" aria-label="最近个人推送"></ul>
+      </details>
+    </div>
+    <div class="set-card" data-c="ai">
+      <p class="yushang-settings-intro" id="aiConfigHelp">可选。用于副驾、研报与手动补写简报，不影响采集端新闻、标注或公共简报。</p>
+      <div class="yushang-settings-section-head"><h2>模型连接</h2></div>
+      <div class="yushang-settings-surface">
+        <label>服务地址 · Base URL<input id="cfgBase" type="url" placeholder="https://模型服务地址/v1" autocomplete="off" spellcheck="false" aria-describedby="aiConfigHelp"/></label>
+        <div class="yushang-model-key"><label for="cfgKey">访问密钥 · API Key</label><div class="yushang-key-field"><input id="cfgKey" type="password" autocomplete="off"/></div></div>
+        <label for="cfgModel">模型 ID</label>
+        <div class="yushang-model-field">
+          <div class="mdl-wrap">
+            <input id="cfgModel" placeholder="输入服务商提供的模型 ID" autocomplete="off" spellcheck="false"/>
+            <div id="modelDrop" class="mdl-drop"></div>
+          </div>
+          <button class="m-test" id="btnFetchModels" type="button" title="按 OpenAI 规范请求 {BaseUrl}/models 拉取可用模型列表">拉取模型列表</button>
+        </div>
+        <div class="yushang-settings-inline"><button class="m-test" id="aiTest" type="button">测试连接</button><div class="m-result" id="aiResult" role="status"></div></div>
+      </div>
+      <div class="yushang-settings-section-head"><h2>生成偏好</h2></div>
+      <div class="yushang-settings-surface yushang-settings-form-row">
+        <label for="cfgDepth">思考深度</label>
+        <select id="cfgDepth">
+          <option value="off">关闭</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option>
+        </select>
+      </div>
+    </div>
+    <div class="set-card" data-c="snd">
+      <div class="yushang-settings-section-head"><h2>提示音量</h2><button class="m-test" type="button" id="sndTest">试听警报</button></div>
+      <div class="yushang-settings-surface yushang-volume-row">
+        <label class="yushang-visually-hidden" for="cfgVol">提示音量</label>
+        <input type="range" id="cfgVol" min="0" max="200" step="5" value="160"/>
+        <span class="vol-val" id="volVal" aria-hidden="true">160%</span>
+      </div>
+      <div class="yushang-settings-section-head"><h2>音效开关</h2></div>
+      <div class="yushang-settings-surface yushang-settings-rows">
+      <div class="snd-grp"><label class="m-check"><input type="checkbox" id="cfgSndEvent"/><span class="snd-t">事件音效<span class="snd-sub">情报 ping / 重大警报 / 早晚报 / 开收盘钟 / 预警</span></span></label><button class="m-test" id="sndTestEvent">试听</button></div>
+      <div class="snd-grp"><label class="m-check"><input type="checkbox" id="cfgSndUi"/><span class="snd-t">界面音效<span class="snd-sub">面板展开 / 收起轻扫音</span></span></label><button class="m-test" id="sndTestUi">试听</button></div>
+      <div class="snd-grp"><label class="m-check"><input type="checkbox" id="cfgSndType"/><span class="snd-t">打字音效<span class="snd-sub">输入框按键音（⌘K / AI 会话 / 搜索框…）</span></span></label><button class="m-test" id="sndTestType">试听</button></div>
+      <div class="snd-grp"><label class="m-check"><input type="checkbox" id="cfgSndRadar"/><span class="snd-t">雷达氛围<span class="snd-sub">扫描音与低频环境音，默认关闭</span></span></label><button class="m-test" id="sndTestRadar">试听</button></div>
+      </div>
+    </div>
+    <div class="set-card" data-c="ui">
+      <div class="yushang-settings-section-head"><h2>概览与雷达</h2></div>
+      <div class="yushang-settings-surface yushang-settings-rows">
+      <label class="yushang-settings-form-row">重大事件条数
+        <select id="cfgTopCount">
+          <option value="6">6 条</option><option value="10">10 条</option>
+          <option value="15">15 条</option><option value="20">20 条</option>
+        </select>
+      </label>
+      <label class="m-check"><input type="checkbox" id="cfgRadarHl"/><span>雷达高亮持仓与自选<span class="snd-sub">金环标记持仓，银环标记自选。</span></span></label>
+      <label class="m-check"><input type="checkbox" id="cfgLowMotion"/><span>低动效模式<span class="snd-sub">减弱视差与动画，也遵循系统的减弱动态效果设置。</span></span></label>
+      </div>
+      <div class="yushang-settings-section-head"><h2>环境屏</h2><span class="m-hint">即时生效</span></div>
+      <div class="yushang-settings-surface yushang-settings-rows">
+      <label class="yushang-settings-form-row">迷你窗外观
+        <select id="cfgWxSkin"><option value="radar">雷达（默认）</option><option value="weather">市场气象 · 流体大气</option></select>
+      </label>
+      <label class="yushang-settings-form-row">空闲时自动进入
+        <select id="cfgWxIdle"><option value="0">关（默认）</option><option value="3">空闲 3 分钟</option><option value="5">空闲 5 分钟</option><option value="10">空闲 10 分钟</option><option value="15">空闲 15 分钟</option><option value="30">空闲 30 分钟</option></select>
+      </label>
+      </div>
+      <details class="yushang-settings-details">
+        <summary>打开环境屏或放映厅</summary>
+        <p class="m-hint">按 ⌘K（Windows / Linux 上按 Ctrl+K）搜索「市场气象 · 环境屏」，Esc 退出。搜索「放映厅」可导入或播放本地短片。</p>
+      </details>
+    </div>
+    <div class="set-card" data-c="keys">
+      <div class="kbd-list yushang-settings-surface yushang-settings-rows">
+        <div class="kbd-row"><span>自然语言搜索（搜情报 / 个股 / 板块）</span><em><kbd>⌘</kbd><kbd>K</kbd></em></div>
+        <div class="kbd-row"><span>AI 助手（开会话窗）</span><em><kbd>⌘</kbd><kbd>J</kbd></em></div>
+        <div class="kbd-row"><span>返回上一层（情报详情 / 工作台 / 题材…）</span><em><kbd>⌫</kbd></em></div>
+        <div class="kbd-row"><span>关闭当前弹窗</span><em><kbd>esc</kbd></em></div>
+        <div class="kbd-row"><span>雷达图：切换聚焦热点簇</span><em><kbd>←</kbd><kbd>→</kbd></em></div>
+        <div class="kbd-row"><span>雷达图：钻取该板块</span><em><kbd>Ctrl</kbd>+<kbd>单击</kbd></em></div>
+      </div>
+      <div class="yushang-settings-intro yushang-shortcuts-note">Windows / Linux 上 <kbd class="kbd-inline">⌘</kbd> 对应 <kbd class="kbd-inline">Ctrl</kbd>。</div>
+    </div>
+      </div>
+      <div class="yushang-settings-footer">
+        <div class="yushang-settings-links">
+          <button id="yushangUpdateEntry" type="button" aria-haspopup="dialog" aria-controls="yushangUpdateDialog" hidden>
+            <span>配套版本</span><span id="yushangUpdateSummary"></span>
+          </button>
+          <button id="yushangAuthorEntry" type="button" aria-haspopup="dialog" aria-controls="yushangAuthorDialog">关于作者</button>
+        </div>
+        <button class="btn-primary" type="button" id="cfgSave">保存配置</button>
+      </div>
+    </div>
+  </div>
+</div>
+<dialog id="yushangUpdateDialog" aria-labelledby="yushangUpdateTitle" aria-describedby="yushangUpdateStatus">
+  <header class="yushang-update-head">
+    <span>ANTITONE PULSE</span>
+    <h2 id="yushangUpdateTitle">配套版本</h2>
+    <p>版本信息来自当前连接的采集端。</p>
+  </header>
+  <dl class="yushang-update-versions" id="yushangUpdateVersions" hidden>
+    <div id="yushangUpdateCurrentRow" hidden><dt>当前桌面</dt><dd id="yushangUpdateCurrent"></dd></div>
+    <div id="yushangUpdateCollectorRow" hidden><dt>当前采集端</dt><dd id="yushangUpdateCollector"></dd></div>
+    <div id="yushangUpdateVersionRow" hidden><dt>配套桌面</dt><dd id="yushangUpdateVersion"></dd></div>
+    <div id="yushangUpdateSizeRow" hidden><dt>安装包大小</dt><dd id="yushangUpdateSize"></dd></div>
+  </dl>
+  <section class="yushang-update-notes" id="yushangUpdateNotesSection" aria-labelledby="yushangUpdateNotesTitle" hidden>
+    <h3 id="yushangUpdateNotesTitle">更新说明</h3>
+    <p id="yushangUpdateNotes"></p>
+  </section>
+  <p id="yushangUpdateStatus" role="status"></p>
+  <footer class="yushang-update-actions">
+    <button id="yushangUpdateLater" type="button" autofocus>关闭</button>
+    <button id="yushangUpdateInstall" type="button" hidden disabled>确认更新</button>
+  </footer>
+</dialog>
+<dialog id="yushangAuthorDialog" aria-labelledby="yushangAuthorTitle">
+  <header class="yushang-author-head">
+    <div><h2 id="yushangAuthorTitle">关于作者</h2><p class="yushang-author-name">xiazhi88</p></div>
+    <button class="yushang-author-button" id="yushangAuthorClose" type="button" autofocus>关闭</button>
+  </header>
+  <div class="yushang-author-project">
+    <p id="yushangAuthorRepo" class="yushang-author-value" dir="ltr">https://github.com/xiazhi88/antitone</p>
+    <p class="yushang-author-note">© 2026 xiazhi88 · 个人及企业内部自用免费。对外托管、换牌分发或转售须先取得书面授权。</p>
+    <div class="yushang-author-actions">
+      <button class="yushang-author-button yushang-author-github" id="yushangAuthorOpen" type="button">打开 GitHub ↗</button>
+      <button class="yushang-author-button" type="button" data-yushang-author-copy="yushangAuthorRepo" aria-label="复制仓库链接">复制链接</button>
+    </div>
+  </div>
+  <dl class="yushang-author-contacts">
+    <div><dt>官网</dt><dd id="yushangAuthorSite" class="yushang-author-value" dir="ltr">https://antione.cc/</dd><dd><button id="yushangAuthorVisit" class="yushang-author-button" type="button">访问 ↗</button></dd></div>
+    <div><dt>微信</dt><dd id="yushangAuthorWeChat" class="yushang-author-value" dir="ltr">lmyc11223344</dd><dd><button class="yushang-author-button" type="button" data-yushang-author-copy="yushangAuthorWeChat" aria-label="复制微信号">复制</button></dd></div>
+    <div><dt>QQ</dt><dd id="yushangAuthorQQ" class="yushang-author-value" dir="ltr">912479431</dd><dd><button class="yushang-author-button" type="button" data-yushang-author-copy="yushangAuthorQQ" aria-label="复制 QQ 号">复制</button></dd></div>
+    <div><dt>邮箱</dt><dd id="yushangAuthorEmail" class="yushang-author-value" dir="ltr">xiazhi888@hotmail.com</dd><dd><button class="yushang-author-button" type="button" data-yushang-author-copy="yushangAuthorEmail" aria-label="复制邮箱">复制</button></dd></div>
+  </dl>
+  <p id="yushangAuthorStatus" class="yushang-author-status" role="status"></p>
+</dialog>
+<div id="scanOverlay">
+  <div class="modal hud corners">
+    <div class="m-title">风控 / 盘中观察<button id="scanClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="scanBody"><div class="m-hint">点击「扫描持仓」分析近 24 小时情报。</div></div>
+    <div class="m-note">风险分 = 负面情报的加权强度（imp 越高权重越大），在本机计算；点「让 AI 解读」会将这份报告发送至设置中的 AI 模型。持仓保存在本机。</div>
+  </div>
+</div>
+<div id="veriOverlay">
+  <div class="modal hud corners">
+    <div class="m-title">信号验证档案 · 本机行情回读<button id="veriClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="veriBody"><div class="m-hint">样本积累中：imp≥4 的情报信号（含个股锚点）会在 30 分钟 / 1 天后用真实行情回读，形成本机命中率档案。</div></div>
+    <div class="m-note">口径：信号方向 = 情绪符号（服务端/AI 标注）；命中 = 方向与窗口涨跌一致。数据仅存本机，不上传。</div>
+  </div>
+</div>
+<!-- 搜索结果面板 -->
+<div id="srchOverlay"></div>
+
+<!-- 市场气象 MARKET WEATHER：环境模式 · 全屏环境屏 / 迷你窗皮肤（weather*.js，WebGL2 流体；不可见时不渲染） -->
+<div id="weather" aria-hidden="true">
+  <canvas id="wxGL"></canvas>
+  <canvas id="wxFx"></canvas>
+  <div id="wxDrag" data-tauri-drag-region></div>
+  <div id="wxLayer">
+    <div class="wx-cn tl"><div class="v" id="wxTime">--:--</div><div class="k" id="wxTimeK">实时</div></div>
+    <div class="wx-cn tr"><div class="v" id="wxSent">—</div><div class="k" id="wxSentK">情绪指数</div></div>
+    <div class="wx-cn bl"><div class="k" id="wxIdxK">上证指数</div><div class="v" id="wxIdx">—</div></div>
+    <div class="wx-cn br"><div class="k" id="wxCntK">今日情报</div><div class="v" id="wxCnt">0</div></div>
+    <div id="wxWhisper"><div class="w1" id="wxW1"></div><div class="w2" id="wxW2"></div></div>
+  </div>
+  <div id="wxProbe"></div>
+  <!-- 图例：如何看懂市场气象（? / H 开关；首次手动进入自动弹一次） -->
+  <div id="wxLegend" aria-hidden="true">
+    <div class="lg-h"><b>如何看懂市场气象</b><button class="wx-btn" id="wxLegClose" title="关闭（? / Esc）">关闭</button></div>
+    <div class="lg-sec"><div class="lg-t">气团 = 市场</div>
+      <div class="lg-r"><span class="lg-k">左 · 最大</span><span>A 股（情报最多）</span></div>
+      <div class="lg-r"><span class="lg-k">右下</span><span>港美</span></div>
+      <div class="lg-r"><span class="lg-k">右上</span><span>宏观：利率 · 汇率 · 商品 · 全球政经</span></div>
+      <div class="lg-n">每条新情报 = 往对应气团注入一团染料；重要度越高，越浓、越大、搅动越强</div></div>
+    <div class="lg-sec"><div class="lg-t">颜色 = 情绪</div>
+      <div class="lg-sw"><i id="lgPos"></i>利好<i id="lgNeg"></i>利空<i id="lgNeu"></i>中性 / 待标注</div></div>
+    <div class="lg-sec"><div class="lg-t">整体色调 = 情绪指数<span id="lgNow"></span></div>
+      <div class="lg-scale"><div class="lg-bar"></div><div class="lg-mk" id="lgMk"></div></div>
+      <div class="lg-ticks"><span>恐慌 ≤33</span><span>低迷</span><span>中性</span><span>乐观 ≥57</span><span>亢奋 ≥70</span></div>
+      <div class="lg-n">指数越低画面越冷，越高越暖；与主界面「市场情绪」是同一个数</div></div>
+    <div class="lg-sec"><div class="lg-t">动态</div>
+      <div class="lg-r"><span class="lg-k">风</span><span>跨市场传导：港美 / 宏观的消息吹向 A 股</span></div>
+      <div class="lg-r"><span class="lg-k">闪电</span><span>重要度 5 的重大事件</span></div>
+      <div class="lg-r"><span class="lg-k">湍流</span><span>上证指数近期波动越大，气团翻滚越剧烈</span></div>
+      <div class="lg-r"><span class="lg-k">气压</span><span>交易时段：跌多涨少气团下沉淤积，涨多跌少上扬舒展</span></div></div>
+    <div class="lg-sec"><div class="lg-t">读数</div>
+      <div class="lg-r"><span class="lg-k">右上</span><span>情绪指数 · 湍流</span></div>
+      <div class="lg-r"><span class="lg-k">左下</span><span>上证指数；交易时段附涨跌家数</span></div>
+      <div class="lg-r"><span class="lg-k">右下</span><span>今日情报总数 · 近 1 小时注入</span></div>
+      <div class="lg-r"><span class="lg-k">N/h</span><span>该气团近 1 小时注入的情报条数</span></div>
+      <div class="lg-r"><span class="lg-k">时间轴</span><span>柱 = 每小时情报量 · 淡红 = A 股交易时段 · 金色刻度 = 重大事件</span></div></div>
+    <div class="lg-f">点击任意气团 = 探空最近 3 条情报　·　<b>?</b> 开关本图例</div>
+  </div>
+  <div id="wxHud">
+    <div class="wx-hint"><b>点击</b>任意气团 · 查看最近注入的情报　<b>R</b> 回放今日 / 回到实时　<b>空格</b> 暂停　<b>1/2/3</b> 速度　<b>←→</b> ±1h　<b>S</b> 声景　<b>?</b> 图例　<b>Esc</b> 退出</div>
+    <div class="wx-bar">
+      <div class="wx-seg"><button class="wx-btn on" id="wxLive" title="实时：每条新到的情报即时注入">● 实时</button><button class="wx-btn" id="wxReplay" title="回放今日（R）">▶ 回放今日</button></div>
+      <div class="wx-seg" id="wxSpeed"><button class="wx-btn on" data-s="1">1×</button><button class="wx-btn" data-s="4">4×</button><button class="wx-btn" data-s="16">16×</button></div>
+      <div id="wxTl" title="今日逐小时情报密度 · 点击从该时刻回放"><canvas id="wxTlc"></canvas><div id="wxPh" data-t=""></div></div>
+      <button class="wx-btn" id="wxLegBtn" title="如何看懂（?）">图例</button>
+      <button class="wx-btn" id="wxSound" title="生成式声景（S）· 默认关闭">声景 ○</button>
+      <button class="wx-btn" id="wxExit" title="退出环境屏（Esc）">退出</button>
+      <span id="wxDbg"></span>
+    </div>
+  </div>
+  <div id="wxFail" hidden><div>此环境不支持 WebGL2</div><div class="s">市场气象需要 WebGL2 流体模拟</div></div>
+</div>
+
+<div id="warnOverlay" class="ovl">
+  <div class="ovl-panel modal hud corners" style="width:480px">
+    <div class="m-title">新建盯盘预警<button class="ovl-x" id="wnClose"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div id="wnCardBody"></div>
+  </div>
+</div>
+<script src="js/bundle.js"></script>
+</body>
+</html>

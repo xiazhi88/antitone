@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集端 API · Antitone</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/admin/yushang_admin.css"></head>
+<body class="yushang-api"><header><a href="/admin#system">← 返回工作台</a><nav aria-label="接口目录"><a href="#start">快速接入</a><a href="#updates">版本</a><a href="#briefing">早午晚报</a><a href="#news">新闻与事件</a><a href="#market">行情与财务</a><a href="#calendar">日历与聚合</a><a href="#rules">情报预警</a><a href="#errors">错误处理</a></nav></header>
+<main><section id="start"><small>ANTITONE　/　HTTP v1</small><h1>采集端 API</h1>
+<p>本机地址　<code>http://127.0.0.1:8101</code></p>
+<p>默认端口 8101。服务器部署时把本机地址换成服务器的私网 IPv4，例如 <code>http://192.168.1.20:8101</code>。所有 <code>/v1/</code> 请求均须带 <code>X-API-Key</code>，本机也不例外。不要把 Key 放在网址、截图或源码里。</p>
+<h2>连接自建采集端</h2><p>在服务器本机打开 <a href="/admin#keys">系统 → API Key</a>，为每个客户端单独创建密钥。默认只读；只有需要管理预警规则时才授予写入。完整密钥只显示一次。桌面端在「设置 → 采集端」填写根地址和此密钥。不要填写模型密钥。</p>
+<p>自建采集服务可填 HTTP 或 HTTPS 域名、IP。HTTP 会明文传输密钥。公网推荐使用 HTTPS 反向代理或 SSH 隧道，仅代理 /v1/，不要开放管理后台。管理和文档仅限回环；启动参数 --local-only 可关闭局域网访问。</p>
+<h2>读取新闻和行情</h2><p>终端示例（Bash）。先输入密钥，再运行查询。请求头通过标准输入传入 curl，结束后清空变量。</p><pre><code>read -rsp 'API Key: ' ANTITONE_KEY; echo
+yushang_get() {
+  printf 'X-API-Key: %s\n' "$ANTITONE_KEY" | curl -fsS -H @- "$@"
+}
+yushang_get 'http://127.0.0.1:8101/v1/news?limit=2'
+yushang_get 'http://127.0.0.1:8101/v1/quotes?symbols=sz000776'
+unset ANTITONE_KEY</code></pre>
+<p><a href="/healthz">检查本机服务 ↗</a>　<code>GET /healthz</code> 在本机回环可匿名探测，局域网须带密钥。status 为 ok 表示服务可读。同一实例每期提供一份市场简报。读取已有标注或简报不会调用模型；行情、财务和日历可能按需访问外部来源。</p>
+<details><summary>Python 3 · 带筛选翻页并读取事件（无第三方依赖）</summary><pre><code>import json
+from urllib.parse import urlencode, quote
+from getpass import getpass
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
+
+class YushangNoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+yushang_http = build_opener(ProxyHandler({}), YushangNoRedirect())
+yushang_key = getpass('API Key: ').strip()
+
+def yushang_get(path, **params):
+    url = 'http://127.0.0.1:8101' + path
+    if params:
+        url += '?' + urlencode(params)
+    req = Request(url, headers={'X-API-Key': yushang_key})
+    with yushang_http.open(req, timeout=25) as response:
+        return json.load(response)
+
+params = {'limit': 10, 'min_importance': 2}
+for page in range(3):  # 示例最多读三页
+    data = yushang_get('/v1/news', **params)
+    for row in data['items']:
+        print(row['id'], row.get('title_zh') or row['title'])
+        if row.get('story_id') and page == 0 and row is data['items'][0]:
+            print(yushang_get('/v1/stories/' + quote(row['story_id']))['item_count'])
+    if not data['has_more']:
+        break
+    params['cursor'] = data['next_cursor']</code></pre></details></section>
+<section id="updates"><h2>配套版本</h2><h3>GET /v1/system/version</h3>
+<p>只读密钥即可。返回当前采集端版本 collector、协议 api、就绪状态 ready 与 desktop。未放行时 desktop 为 null；已放行时返回签名清单 payload（原始 JSON 字符串）与 signature。读取不会触发联网检查、下载或安装。</p>
+<p>只信任当前实例已放行且通过本机公钥校验的配套版本。安装前再次核对当前实例与版本。旧采集端可能返回 404，此时不提示桌面更新。管理操作仅在本机 <a href="/admin#updates">版本更新</a> 完成。</p></section>
+<section id="briefing"><h2>早午晚报</h2><h3>GET /v1/briefing?type=premarket</h3><p>查询已生成的稿件。type 可选 premarket（早报）、midday（午报）、postmarket（晚报）。默认查北京时间当天；历史指定 date=YYYY-MM-DD，或用 latest=true 读取最近可用的同类稿。请核对 date，不把历史稿当今日。未生成返回 404，读取不会触发模型调用。</p>
+<h3>GET /v1/briefing/history?limit=30</h3><p>按时间倒序读取已生成的稿件（items），可加 type 筛选。date 和 type 标识同一期，generated_at 是当前稿件生成时间。接口仍返回 JSON；新稿的 text 在期次和截止信息之后保留模型生成的中文 Markdown 原文，不规定正文的章节、引用编号或数字语序。研究阶段的工具请求仍用 JSON，正式稿不要求 JSON，也不做正文校验、内容审稿、自动纠错或程序保底。</p><p>提示词要求正文不罗列证据、不发出交易指令。后台保留本次全部输入新闻，不做逐段引用；客户读取仍检查全部输入新闻的授权。正文的事实准确性由读者自行判断。仅存材料的历史记录只提示未完成分析，不返回材料清单。明确选择后补行情时，题头分列新闻截止和行情补充观察截止，后补数据不代表原时点已知。</p><p>定时、提示词、模型和手动生成只在 <a href="/admin#briefing">管理台 → 早午晚报</a> 操作。已有记录可在服务端允许时整期重新生成；不推送，保留原新闻截止，晚报可选用后补行情。新稿归档成功才替换当前正文；失败时保留原稿。</p></section>
+<section id="news"><h2>新闻与事件</h2><h3>GET /v1/news</h3><p>按发布时间倒序。参数均可省略；中文、游标和时区中的加号需要 URL 编码。参数不要重复。</p>
+<dl><dt>limit · cursor</dt><dd>默认 50，范围 1–300。读取 items；has_more 为真时，将 next_cursor 原样作为下一页的 cursor，保留其他条件。刷新最新一页时去掉游标。用 id 去重，并更新同一 id 晚到的标注。</dd>
+<dt>published_from · published_to</dt><dd>含两端，带时区的 RFC3339，例如 2026-12-01T00:00:00Z。按发布时间，不是入库时间。</dd>
+<dt>q · entity · ticker · story_id</dt><dd>关键词（最长 100 字）、实体全名、六位股票代码、事件 ID。ticker 可能包含 AI 建议；核对来源请读 verified_tickers。</dd>
+<dt>sector · topic · theme · event_type</dt><dd>行业、主题、题材和事件类型。示例：sector.new_energy、topic.macro、theme.ai_app、event.policy。可从新闻的 sector_codes、topic_codes、theme_codes、event_type 取值。</dd>
+<dt>min_importance · classification_status</dt><dd>最低重要度 1–5；分类状态 classified、unclassified、non_finance、unannotated。空分数不是 0。</dd>
+<dt>market · origin_market · impact_relation</dt><dd>市场关联、原生市场、直接影响 direct 或传导 spillover。支持 cn / hk / us，例如 market=cn&amp;impact_relation=spillover。雷达归属另读 radar_eligible、radar_market、radar_sector、radar_basis，不代表上市地。</dd></dl>
+<pre><code>read -rsp 'API Key: ' ANTITONE_KEY; echo
+yushang_get -G 'http://127.0.0.1:8101/v1/news' --data-urlencode 'q=新能源' -d 'limit=5'
+unset ANTITONE_KEY</code></pre>
+<h3>GET /v1/news/{id}</h3><p>将 {id} 换成 items 中的新闻 id，直接返回新闻对象。title、summary、published_at 来自来源，title_zh、ai_summary、ai_annotation、annotated_at 属于标注，未完成时可能为空或缺失。不会提供付费正文。</p>
+<h3>GET /v1/stories/{story_id}</h3><p>使用新闻中的 story_id，返回事件 title、item_count、source_count 和报道 items。若 items_truncated 为真，用 /v1/news?story_id=… 翻页。</p></section>
+<section id="market"><h2>行情与财务</h2><p>以下为 GET 请求。quote_time 是来源时间，updated_at 是获取时间；逐条检查 stale 和 missing。过期快照不能当实时行情，null 代表未知。</p>
+<h3>/v1/quotes?symbols=sz000776,sh600519</h3><p>最多 50 个，逗号分隔。quotes 返回 symbol、name、price、change_percent（百分数）、quote_time、stale 等。用 sh000001 表示上证指数，sz000001 表示平安银行。沪深个股盘中报价还可能包含 limit_up（涨停价）和 limit_down（跌停价）。两项缺失时不要按固定百分比推算。</p>
+<h3>/v1/market/close?date=YYYY-MM-DD</h3><p>仅读取本机盘后归档，默认北京今天，限最近 30 个自然日。读取不触发补采或模型调用。先核对 trade_date、status 和 collected_at，再使用非空数据。涨跌幅和炸板率为百分数，成交额为人民币元；板块有 ETF 代理时不代表行业指数。没有来源行情时刻的专题池，仅在盘后独立复采一致后列出，采集时间不是交易所确认时间。缺失不是零；不能作为实时预警依据。</p>
+<h3>/v1/market/breadth</h3><p>上涨 adv、下跌 dec、平盘 flat、合计 total。当前口径为沪深 A 股，不含北交所及停牌（scope=sh_sz_a_shares、partial=true）。看 source、as_of 和 stale；无同口径行业明细时 industries、up、down 为空。时点不明不代表实时。上游不可用时不要补零。</p>
+<h3>/v1/stocks/kline?codes=000776&amp;period=1d&amp;days=60</h3><p>A 股，最多 12 个代码。period 为 1d / 1m / 5m。days 表示根数，日线最多 640，分钟最多 320。读取 bars[代码].bars，按时间正序，检查 adjustment 与 error。</p>
+<h3>/v1/astock/zt · /v1/astock/zb · /v1/astock/ladder · /v1/astock/lhb</h3><p>涨停、炸板、连板梯队、龙虎榜。可选 date=YYYY-MM-DD；省略时可能返回最近历史数据。检查 trade_date、stale、partial 和 status；updated_at 仅为采集时间。pool 为条目，涨停和连板另含 ladder 分组。连板只计连续 ≥2 板；龙虎榜按披露条目而非股票数。价格元、涨幅百分数、封单和龙虎榜金额亿元，未知为 null。专题池不代表全 A。</p>
+<h3>/v1/astock/auction?codes=600519,000001</h3><p>可选 1–4 只沪深 A 股；不填取固定四只样本。只展示北京时间当日 09:25 开盘集合竞价成交，价量额须经两源核对。volume 手、amount 元。不是盘前虚拟撮合或全市场榜。not_started / pending / closed / unverified 表示未开始、待成交、周末、未核实；missing 为未核实代码。该样本始终 partial=true。</p>
+<h3>/v1/company-profile?ticker=000776</h3><p>公司概况、行业、简介。也可用 name 精确查询简称，和 ticker 二选一。</p>
+<h3>/v1/entities/000776/fundamentals</h3><h3>/v1/entities/000776/financials</h3><p>替换为 A 股代码。前者提供 periods、ttm、segments、unlocks；后者提供财务摘要和 dividends。报告期、数据缺口以响应为准。</p>
+<h3>/v1/research/reports?ticker=000776&amp;limit=3</h3><p>公开研报题录 items，limit 默认 10，范围 1–20；不返回研报全文，不生成 AI 研报。</p></section>
+<section id="calendar"><h2>日历与聚合</h2><h3>GET /v1/calendar?market=cn&amp;limit=20</h3><p>market 可选 cn / hk / us / global。from_at、to_at 支持带时区时间或北京时间日期。可选 symbol、sector、country、event_type、calendar_category、asset_class、status、importance（1–5）、sort（time 或 importance）。limit 默认 100，最多 500。检查 items、truncated、partial 和 coverage。date_only 表示只知道日期；休市表缺失不能推断开市。</p>
+<h3>GET /v1/sectors/overview?window=24h</h3><h3>GET /v1/themes/overview?window=2h</h3><p>返回 sectors 或 themes，按发布时间聚合，包含 code、name、news_count 等。window 默认 2h，可选 30m / 1h / 2h / 4h / 8h / 12h / 24h / 2d / 3d / 7d。</p>
+<h3>GET /v1/sectors/sector.new_energy/quote</h3><p>替换行业编码。proxy 为代表性 ETF，不是行业指数；没有代理时 quotes 为空。</p></section>
+<section id="rules"><h2>情报预警</h2><h3>GET /v1/signals/rules</h3><h3>GET /v1/signals/rules/hits?since_minutes=720</h3><p>分别读取 rules 和 hits。回看 5–4320 分钟，最多 100 条，按触发时间倒序。</p>
+<details><summary>写入操作 · 会修改本机规则</summary><p>需要写入权限的密钥，POST / PATCH 使用 application/json，正文为 JSON 对象，不超过 16384 字节。浏览器页面不能写。不要重复提交新建请求。</p><h3>POST /v1/signals/rules</h3><p>创建并返回 id、name，最多 20 条。示例为暂停状态：</p><pre><code>{"name":"港口公告","enabled":false,"window":"1d","keywords":["港口公告"],"direction":"all","min_imp":0,"min_conf":0,"cooldown_min":10,"daily_max":5}</code></pre><p>window：30m / 1d / 3d；direction：all / up / down；min_imp 为 0–5，min_conf 为 0–1，0 表示取消门槛。sessions 可选 pre、intra、post、overnight 的数组。仅后续事件参与匹配。</p><h3>PATCH /v1/signals/rules/{id}</h3><p>只提交要改的字段，例如 {"enabled":false} 暂停并保留命中。</p><h3>DELETE /v1/signals/rules/{id}</h3><p>不带正文。会同时删除该规则的命中历史，操作前请先备份。</p></details></section>
+<section id="errors"><h2>错误处理</h2><p>通常返回 <code>{"error":"…"}</code>。400：检查参数、日期和游标；401：检查是否漏传、填错或已撤销 Key；403：检查密钥权限、来源和地址；404：核对路由、版本或 ID；503：上游或本机存储不可用，稍后重试。连接失败时先确认进程及端口。</p><p>管理后台的 /admin/api/* 不是稳定的数据 API。API Key 不授予管理或主动计费权限。市场数据可能延迟，接口可读取不意味着获得再分发授权。</p></section></main></body></html>

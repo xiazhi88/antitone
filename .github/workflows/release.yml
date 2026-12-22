@@ -1,0 +1,40 @@
+name: Antitone signed release draft
+'on':
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing vX.Y.Z tag on this main commit
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: antitone-release-draft
+  cancel-in-progress: false
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/main' && vars.ANTITONE_CI_ENABLED == 'true' && vars.ANTITONE_DRAFT_ENABLED == 'true'
+    uses: ./.github/workflows/verify.yml
+  draft:
+    needs: tests
+    if: needs.tests.result == 'success' && github.ref == 'refs/heads/main' && vars.ANTITONE_CI_ENABLED == 'true' && vars.ANTITONE_DRAFT_ENABLED == 'true'
+    environment: release-review
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify tag, signed manifest and every direct download against this source tree
+        run: python3 -B scripts/yushang-ci.py release "$RELEASE_TAG"
+      - name: Create a draft only for an existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Antitone $RELEASE_TAG" --notes-file release-notes.txt dist/*

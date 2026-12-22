@@ -1,0 +1,18 @@
+{
+  "schema": "antitone.sources/v1",
+  "id": "community.reading",
+  "name": "社区示例 · 中文科技与国际新闻",
+  "version": 1,
+  "sources": [
+    {
+      "name": "少数派",
+      "url": "https://sspai.com/feed",
+      "category": "中文科技"
+    },
+    {
+      "name": "NPR News",
+      "url": "https://feeds.npr.org/1001/rss.xml",
+      "category": "国际新闻"
+    }
+  ]
+}

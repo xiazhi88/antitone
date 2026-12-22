@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src ipc: http://ipc.localhost; base-uri 'none'; form-action 'none'"/>
+<title>Antitone · 自托管版</title>
+<script src="js/platform.js"></script>
+<style>
+:root{
+  --cy:#7FD8FF; --violet:#A79BFA; --gold:#D9B36C; --red:#F2606B;
+  --tx:#E9EFF8; --tx2:#9AA9C0; --tx3:#66768F;
+  --num:'Futura','Avenir Next','PingFang SC','Hiragino Sans GB',ui-monospace,monospace;
+}
+@font-face{font-family:'Orbitron';src:url('fonts/orbitron-500.woff2') format('woff2');font-weight:400 700;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:transparent;overflow:hidden;
+  font:13px/1.6 'PingFang SC','Hiragino Sans GB',system-ui,sans-serif;color:var(--tx);
+  -webkit-user-select:none;user-select:none}
+/* 横版面版：近纯黑极简 */
+.panel{position:absolute;inset:9px;border-radius:38px;overflow:hidden;
+  background:#05080F;
+  border:1px solid rgba(120,180,255,.16);
+  box-shadow:inset 0 1px 0 rgba(165,205,255,.12),inset 0 0 60px rgba(123,167,240,.05);
+  display:flex;align-items:stretch}
+/* Windows：全窗覆盖（无透明无圆角，防黑边） */
+body.os-win .panel{inset:0;border-radius:0;border:none}
+body.os-win .ver{display:none}
+/* 扭曲场背景画布：全幅铺满 */
+#warp{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+/* 左：品牌标志（PNG 原生） */
+.brandC{position:relative;flex:1.15;min-width:0;z-index:2;display:flex;align-items:center;justify-content:center}
+.brandC::before{content:'';position:absolute;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(127,216,255,.16),rgba(127,216,255,.04) 55%,transparent 72%);
+  animation:breathe 4.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+.brandC img{position:relative;width:168px;height:168px;
+  filter:drop-shadow(0 12px 40px rgba(0,0,0,.5));
+  opacity:0;transform:scale(.93);
+  animation:logoIn 1s cubic-bezier(.16,.6,.3,1) .5s forwards}
+@keyframes logoIn{to{opacity:1;transform:none}}
+/* LOGO 点亮仪式：暗位 → 辉光点亮 + 一圈光环扩散（扫光刃已废弃——柱状伪影不是设计） */
+.brandC::after{content:'';position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+  border-radius:50%;border:1px solid rgba(127,216,255,.45);pointer-events:none;opacity:0;
+  animation:logoRing 1.2s cubic-bezier(.2,.7,.3,1) .85s both}
+@keyframes logoRing{0%{opacity:.6;transform:scale(.82)}100%{opacity:0;transform:scale(2.05)}}
+/* 右：品牌与进度 */
+.side{position:relative;z-index:4;width:300px;display:flex;flex-direction:column;
+  justify-content:center;padding:34px 36px 34px 8px}
+.name{font:500 20px 'Orbitron',var(--num);letter-spacing:14px;color:#DFE9F5;
+  animation:fadeUp 1.4s cubic-bezier(.16,.6,.3,1) both .4s}
+.name small{display:block;font:400 8.5px var(--num);letter-spacing:5px;color:#3d4a5f;margin-top:8px}
+.sub{margin-top:18px;font:400 13px 'Songti SC','Noto Serif SC',serif;letter-spacing:.08em;color:#8A97AC;
+  animation:fadeUp 1.4s cubic-bezier(.16,.6,.3,1) both .65s}
+@keyframes fadeUp{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .brandC::before,.brandC::after,.brandC img,.name,.sub,.boot{animation:none}
+  .brandC img{opacity:1;transform:none}
+  .bar i{transition:none}
+}
+/* 进度区 */
+.boot{position:relative;margin-top:44px;animation:fadeUp 1.4s cubic-bezier(.16,.6,.3,1) both .85s}
+.boot-line{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+#bootMsg{font-size:9px;color:#46536B;letter-spacing:2px;min-height:14px}
+#bootMsg.ok{color:var(--cy)}
+#bootPct{font:500 9.5px var(--num);color:#66768F;letter-spacing:1px}
+.bar{height:1px;background:rgba(148,180,230,.12);overflow:visible;position:relative}
+.bar i{display:block;height:100%;width:0%;position:relative;
+  background:#7FD8FF;
+  box-shadow:0 0 8px rgba(127,216,255,.55);
+  transition:width .6s cubic-bezier(.25,.7,.3,1)}
+.bar i::after{content:'';position:absolute;right:-1.5px;top:-1.5px;width:4px;height:4px;border-radius:50%;
+  background:#E9F6FF;box-shadow:0 0 8px rgba(127,216,255,.9)}
+.ver{position:absolute;bottom:12px;left:0;right:0;text-align:center;z-index:4;
+  font:400 8px var(--num);color:#2E3A4E;letter-spacing:2px}
+</style>
+</head>
+<body>
+<div class="panel">
+  <canvas id="warp" aria-hidden="true"></canvas>
+  <div class="brandC"><img src="assets/antitone-icon-cmark.png" alt="Antitone"/></div>
+  <div class="side">
+    <div class="name">ANTITONE<small>MARKET&nbsp;RADAR</small></div>
+    <div class="sub">信息的噪音里，藏着你的下一个决定。</div>
+    <div class="boot">
+      <div class="boot-line"><span id="bootMsg" role="status">正在启动…</span><span id="bootPct">0%</span></div>
+      <div class="bar"><i id="bootBar"></i></div>
+    </div>
+  </div>
+  <div class="ver">ANTITONE DESKTOP · SELF-HOSTED <span id="bootVer"></span></div>
+</div>
+
+<script src="js/splash-bundle.js"></script>
+</body>
+</html>
