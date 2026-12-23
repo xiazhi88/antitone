@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>cc.antione.collector</string>
+  <key>CFBundleName</key><string>Antitone Collector</string>
+  <key>CFBundleDisplayName</key><string>Antitone Collector</string>
+  <key>CFBundleExecutable</key><string>AntitoneCollector</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>CFBundleIconFile</key><string>Collector.icns</string>
+  <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>LSMultipleInstancesProhibited</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>启用可信局域网时，允许你的设备使用访问密钥连接采集数据服务。管理页面始终仅限本机。</string>
+  <key>NSHumanReadableCopyright</key><string>Copyright © 2026 xiazhi88</string>
+</dict></plist>
