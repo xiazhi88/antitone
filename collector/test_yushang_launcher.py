@@ -15,6 +15,7 @@ import time
 import unittest
 
 from yushang_collector import yushang_init_db
+from yushang_china import YUSHANG_CHANNELS
 from yushang_supervisor import _YUSHANG_NAME, YUSHANG_DEFAULT_PORT
 
 
@@ -43,7 +44,10 @@ class YushangLauncherTests(unittest.TestCase):
         yushang_guard = ('    if yushang_source.yushang_file is None:\n'
                          '        return b"<rss><channel></channel></rss>", yushang_source.yushang_url\n')
         self.assertIn(yushang_probe, yushang_code)
-        yushang_module.write_text(yushang_code.replace(yushang_probe, yushang_guard + yushang_probe, 1), encoding='utf-8')
+        yushang_code = yushang_code.replace(yushang_probe, yushang_guard + yushang_probe, 1)
+        yushang_direct = '        yushang_items = yushang_collect_channel(yushang_source.channel_id)'
+        self.assertEqual(yushang_code.count(yushang_direct),1)
+        yushang_module.write_text(yushang_code.replace(yushang_direct, '        yushang_items = []'), encoding='utf-8')
 
     def _yushang_command(self, *yushang_args):
         return ['/bin/sh', str(self.yushang_package / 'start.sh'), *map(str, yushang_args)]
@@ -105,6 +109,8 @@ class YushangLauncherTests(unittest.TestCase):
         yushang_default_input = yushang_pack_config.read_bytes()
         yushang_names = {yushang_row['name'] for yushang_row in json.loads(yushang_default_input)['sources']}
         self.assertEqual(len(yushang_names), 6)
+        yushang_names.update(yushang_item['name'] for yushang_item in YUSHANG_CHANNELS.values())
+        self.assertEqual(len(yushang_names), 12)
         with self._yushang_service() as yushang_port:
             self.assertEqual(yushang_port, 8101)
             self.assertEqual(set(self._yushang_request(yushang_port, '/healthz')['sources']), yushang_names)
@@ -112,7 +118,9 @@ class YushangLauncherTests(unittest.TestCase):
             self.assertEqual(self._yushang_request(yushang_port, '/admin/api/updates')['mode'], 'standalone')
             yushang_state = self._yushang_request(yushang_port, '/admin/api/state')
             self.assertFalse(yushang_state['paused'])
-            yushang_source = next(yushang_row for yushang_row in yushang_state['sources'] if yushang_row['enabled'])
+            self.assertEqual(len(yushang_state['sources']),12)
+            self.assertTrue(all(yushang_row['enabled'] and yushang_row['builtin'] and yushang_row['customer_shared'] for yushang_row in yushang_state['sources']))
+            yushang_source = next(yushang_row for yushang_row in yushang_state['sources'] if yushang_row['kind']=='rss')
             self._yushang_request(yushang_port, '/admin/api/action',
                                   {'action': 'source.remove', 'id': yushang_source['id'], 'revision': yushang_state['revision']},
                                   yushang_state['csrf'])

@@ -99,12 +99,13 @@ def yushang_standalone_config(yushang_db, yushang_is_default):
     return yushang_db.parent / ('feeds.json' if yushang_is_default else '.' + yushang_db.name + '-feeds.json')
 
 
-def yushang_bootstrap_feeds(yushang_path, yushang_db, yushang_base, *, yushang_seed, yushang_reuse=False):
+def yushang_bootstrap_feeds(yushang_path, yushang_db, yushang_base, *, yushang_seed, yushang_reuse=False, yushang_presets=True):
     """Persist the initial input once under the database's supervisor lock."""
     from yushang_collector import _yushang_check_db_owner, yushang_db as yushang_open_db, yushang_load_config
     if not os.path.lexists(yushang_path):
         _yushang_require(not yushang_reuse, '实例的固定启动配置文件缺失，请从备份恢复后重试')
         yushang_config = {'sources': []}
+        yushang_fresh = False
         if os.path.lexists(yushang_db):
             with closing(yushang_open_db(yushang_db, yushang_read_only=True)) as yushang_existing:
                 _yushang_check_db_owner(yushang_existing)
@@ -112,9 +113,14 @@ def yushang_bootstrap_feeds(yushang_path, yushang_db, yushang_base, *, yushang_s
             yushang_edited = yushang_db.parent / ('.' + yushang_db.name + '-admin') / '.yushang-manager' / 'instance.json'
             _yushang_require(not os.path.lexists(yushang_edited), '发现已有后台来源，请从备份恢复原数据库和配置，或选择新的 --db')
             yushang_bundled = yushang_base / 'default-feeds.json'
-            yushang_load_config(yushang_bundled)
+            yushang_initial = yushang_load_config(yushang_bundled)
             yushang_config = json.loads(yushang_bundled.read_text(encoding='utf-8'))
+            yushang_fresh = yushang_presets and yushang_path == yushang_db.parent/'feeds.json' and yushang_db.name == 'news.sqlite3'
         _yushang_atomic(yushang_path, yushang_config)
+        if yushang_fresh:
+            from yushang_admin import yushang_seed_presets
+            from yushang_manager import _yushang_storage
+            yushang_seed_presets(_yushang_storage(yushang_db.parent/'.news.sqlite3-admin'), yushang_config, yushang_initial)
     _yushang_kind(yushang_path.lstat())
 
 
@@ -756,7 +762,8 @@ class _YushangSupervisor:
                                      '请沿用版本目录绑定的数据库、配置与来源参数；更换需单独指定 --versions-dir')
                 if self.yushang_auto_config:
                     yushang_bootstrap_feeds(self.yushang_config, self.yushang_db, self.yushang_base,
-                                           yushang_seed=self.yushang_args.yushang_seed, yushang_reuse=yushang_bound)
+                                           yushang_seed=self.yushang_args.yushang_seed, yushang_reuse=yushang_bound,
+                                           yushang_presets=not self.yushang_args.channel and not self.yushang_generation)
                 if not yushang_bound:
                     if hasattr(self.yushang_args, 'yushang_seed') and not self.yushang_generation:
                         # An invalid input or a mismatch with legacy UI edits must not

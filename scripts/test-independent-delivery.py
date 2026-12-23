@@ -89,7 +89,10 @@ def verify(bundle):
                 assert not any(yushang_name.startswith(('yushang_purchase','yushang_subscription','yushang_sources_')) for yushang_name in expected)
                 assert call('/admin/api/merchant')['enabled'] is False
                 rows = [s for s in state['sources'] if s['enabled']]
-                assert len(rows) == (6 if round_no == 1 else 5)
+                assert len(rows) == (12 if round_no == 1 else 11)
+                assert sum(row['kind']=='rss' for row in rows)==(6 if round_no==1 else 5)
+                assert sum(row['kind']=='channel' for row in rows)==6
+                assert all(row['builtin'] and row['customer_shared']==row['enabled'] for row in state['sources'])
                 assert not any(s['busy'] for s in state['sources']) and not state['logs']
                 try:
                     call('/v1/news')

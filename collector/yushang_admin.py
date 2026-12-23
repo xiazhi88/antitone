@@ -30,6 +30,44 @@ def _digest(obj):
     return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+# A user-supplied feed with the same title, or a changed provider definition,
+# must not inherit the distribution permission of a bundled source.
+_YUSHANG_FEED_SET = '4fbea6231247e4d5126e7bb68e179ade0f22d9a11f52b5f79fb5f1daf566ef25'
+_YUSHANG_CHANNEL_SET = '6ce2f54fbf61a95458bf9e5b8400be658f43702efca2d9427432b0d10ddb7ffd'
+
+
+def _yushang_rss_id(yushang_name, yushang_url):
+    return 's-'+_digest(['rss',None,yushang_name,yushang_url])[:24]
+
+
+def _yushang_preset_rows(yushang_document):
+    if _digest(yushang_document) != _YUSHANG_FEED_SET or _digest(YUSHANG_CHANNELS) != _YUSHANG_CHANNEL_SET:
+        return {}
+    yushang_rows = {}
+    for yushang_feed in yushang_document['sources']:
+        yushang_id = _yushang_rss_id(yushang_feed['name'], yushang_feed['url'])
+        yushang_rows[yushang_id] = dict(yushang_feed, id=yushang_id, kind='rss', pack_id=None, adapter='rss', mapping=None)
+    for yushang_id, yushang_channel in YUSHANG_CHANNELS.items():
+        yushang_rows[yushang_id] = dict(yushang_channel, id=yushang_id, kind='channel', pack_id=None, adapter='rss', mapping=None)
+    return yushang_rows
+
+
+def yushang_seed_presets(yushang_root, yushang_document, yushang_initial):
+    """Called only as part of creating a new default feeds file, under the database admission lock."""
+    yushang_presets = _yushang_preset_rows(yushang_document)
+    if not yushang_presets or any(os.path.lexists(yushang_root/yushang_file) for yushang_file in (
+            'instance.json', 'schedule.json', 'merchant-mode.json', 'merchant-workspace', 'channels.json', 'feeds.json')):
+        return
+    _, _, yushang_config, yushang_explicit, yushang_seed = yushang_cli_feed_seed(yushang_initial)
+    if yushang_explicit or yushang_config['sources'] != yushang_document['sources']:
+        return
+    yushang_grants = {yushang_id:YushangAdmin._yushang_binding(yushang_row)
+                      for yushang_id,yushang_row in yushang_presets.items()}
+    # No grants unless the source set was written first. Missing permissions are never repaired on restart.
+    manager._yushang_write(yushang_root/'instance.json', dict(seed=yushang_seed, config=yushang_config, channels=list(YUSHANG_CHANNELS)))
+    manager._yushang_write(yushang_root/'schedule.json', dict(customer_sharing=yushang_grants))
+
+
 def yushang_cli_feed_seed(yushang_initial):
     yushang_files = {yushang_source.yushang_name:yushang_source for yushang_source in yushang_initial
                      if yushang_source.yushang_file is not None}
@@ -91,6 +129,10 @@ class YushangAdmin:
         self.options.pop('paused', None)
         self.paused = bool(start_paused or self.options.get('start_paused') is True)
         self.config,self.channels=self._load()
+        try:
+            self.yushang_presets = _yushang_preset_rows(json.loads(Path(__file__).with_name('default-feeds.json').read_bytes()))
+        except (OSError, ValueError):
+            self.yushang_presets = {}
         from yushang_updates import YushangUpdates, YUSHANG_VERSION
         from yushang_supervisor import yushang_ready
         from yushang_supervisor import yushang_trial, yushang_managed
@@ -148,6 +190,10 @@ class YushangAdmin:
             if self.yushang_workspace is None or not isinstance(yushang_grants,dict):return frozenset()
             return frozenset(yushang_row['id'] for yushang_row,_ in self._entries()
                 if self._yushang_shareable(yushang_row) and yushang_grants.get(yushang_row['id'])==self._yushang_binding(yushang_row))
+
+    def _yushang_preset(self,yushang_row):
+        yushang_original=self.yushang_presets.get(yushang_row['id'])
+        return bool(yushang_original and self._yushang_binding(yushang_original)==self._yushang_binding(yushang_row))
 
     def _save(self,config,channels,options):
         old=self.options
@@ -314,6 +360,7 @@ class YushangAdmin:
             for yushang_row in sources:
                 yushang_row['shareable']=self.yushang_workspace is not None and self._yushang_shareable(yushang_row)
                 yushang_row['customer_shared']=yushang_row['id'] in yushang_keys
+                yushang_row['builtin']=self._yushang_preset(yushang_row)
             result={'csrf':self.csrf,'version':1,'classification_version':1,'mode':'managed' if self.managed else 'standalone',
                 'shared_collection':self.yushang_workspace is not None,
                 'address':'http://127.0.0.1:'+str(self.server.server_port),'started_at':self.started,'paused':self.paused,
@@ -385,6 +432,40 @@ class YushangAdmin:
             ident=body.get('id')
             if ident is not None and (not isinstance(ident,str) or ident not in entries):raise ValueError('来源不存在')
             row,src=entries.get(ident,({},None))
+            if action=='source.presets':
+                yushang_kind=body.get('kind')
+                if (self.yushang_workspace is None or yushang_kind not in ('rss','channel') or
+                    set(body)!={'action','kind','confirm','revision'} or body.get('confirm') is not True):
+                    raise ValueError('请确认启用和共享的内置来源范围')
+                yushang_targets=[yushang_item for yushang_item,_ in entries.values()
+                                 if yushang_item['kind']==yushang_kind and self._yushang_preset(yushang_item)]
+                if not yushang_targets:raise ValueError('没有可启用的内置来源')
+                for yushang_item in yushang_targets:
+                    yushang_key=yushang_item['id']
+                    if yushang_kind=='channel' and yushang_key not in channels:channels.append(yushang_key)
+                    if not yushang_item['enabled']:
+                        opts[yushang_key]=dict(opts.get(yushang_key,{}),enabled=True)
+                # Enable before granting: a failed save never gives access to a disabled source.
+                self._save(cfg,channels,opts)
+                yushang_share=dict(self.options.get('customer_sharing',{}))
+                for yushang_item in yushang_targets:
+                    yushang_share[yushang_item['id']]=self._yushang_binding(yushang_item)
+                yushang_new=dict(self.options,customer_sharing=yushang_share)
+                if yushang_new!=self.options:
+                    try:manager._yushang_write(self.root/'schedule.json',yushang_new)
+                    except (OSError,manager.YushangManagerError) as yushang_error:
+                        raise ValueError('已启用采集，但未能保存客户权限，请刷新后重试') from yushang_error
+                    self.options=yushang_new
+                return {'ok':True,'revision':self._revision()}
+            if action=='source.toggle':
+                if (not src or set(body)!={'action','revision','id','enabled'} or type(body.get('enabled')) is not bool):
+                    raise ValueError('请指定要启停的来源')
+                yushang_enable=body['enabled']
+                if row['kind']=='channel':
+                    channels=[k for k in channels if k!=ident]+([ident] if yushang_enable else [])
+                opts[ident]=dict(opts.get(ident,{}),enabled=yushang_enable)
+                self._save(cfg,channels,opts)
+                return {'ok':True,'revision':self._revision()}
             if action=='source.share':
                 if (self.yushang_workspace is None or not src or not self._yushang_shareable(row) or
                         set(body)!={'action','id','revision','confirm','shared'} or body['confirm'] is not True or

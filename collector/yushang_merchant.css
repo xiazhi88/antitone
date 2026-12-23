@@ -70,6 +70,22 @@
 #yushang-merchant .yushang-merchant-dialog code, #yushang-merchant-issued-key { font-family: var(--yushang-mono); }
 #yushang-merchant .yushang-merchant-dialog tr { background: var(--yushang-hull); }
 /* Sharing is a separate permission, not the source's collection status. */
+.yushang-presets { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin:-8px 0 14px; justify-content:space-between; }
+.yushang-presets .yushang-button { min-height:36px; font-size:13px; color:var(--yushang-cyan); }
+.yushang-source-row .yushang-source-toggle { font-size:12px; min-width:72px; padding:6px 10px; margin-inline-end:6px; }
+.yushang-source-row .yushang-source-toggle[aria-pressed='true'] { color:var(--yushang-muted); background:transparent; }
+@media(max-width:1100px) {
+  .yushang-list > .yushang-source-row { grid-template-columns:minmax(0,1fr) auto; }
+  .yushang-source-row > :nth-child(2) { justify-self:end; }
+  .yushang-source-row > .yushang-source-actions { grid-column:1/-1; justify-content:flex-start; border-top:1px solid var(--yushang-line); padding-top:6px; }
+  .yushang-source-row > .yushang-source-timing { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:3px 9px; }
+  .yushang-source-sharing-actions > .yushang-source-share { margin-inline-end:auto; }
+}
+@media(max-width:510px) {
+  .yushang-source-row > .yushang-source-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:4px; }
+  .yushang-source-row .yushang-source-toggle { justify-self:start; min-height:44px; }
+  .yushang-source-row .yushang-source-share { grid-column:1/-1; grid-row:2; width:100%; }
+}
 .yushang-share-note { margin: -9px 0 14px; }
 .yushang-source-share.yushang-button { justify-content: flex-start; gap: 7px; min-height: 38px; max-width: 100%; padding: 4px 6px; font-size: 12px; text-align: start; white-space: normal; }
 .yushang-source-share[aria-checked="true"] { color: var(--yushang-cyan); }

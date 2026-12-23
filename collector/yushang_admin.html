@@ -126,13 +126,13 @@
       <section data-panel="sources" aria-labelledby="yushang-title-sources" hidden>
         <div class="yushang-page-heading"><h1 id="yushang-title-sources">信息源</h1><button type="button" class="yushang-button yushang-primary yushang-state-action" id="yushang-add-source" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#yushang-icon-plus"/></svg>添加来源</button></div>
         <div class="yushang-controls yushang-source-toolbar"><label class="yushang-field yushang-search"><span class="yushang-sr">筛选来源</span><svg aria-hidden="true"><use href="#yushang-icon-search"/></svg><input id="yushang-source-filter" type="search" placeholder="搜索名称、网址或类型" autocomplete="off"></label></div>
-        <p class="yushang-caption yushang-share-note" data-yushang-shared-note hidden>来源配置在个人与服务商视图同步生效，默认不向客户提供。</p>
+        <div class="yushang-presets" data-yushang-shared-note hidden><p id="yushang-sources-count" class="yushang-caption"></p><button type="button" id="yushang-sources-presets" class="yushang-button" aria-haspopup="dialog" hidden disabled>启用并共享全部基础源</button></div>
         <div id="yushang-sources"><p class="yushang-empty">正在读取信息源…</p></div>
       </section>
       <section data-panel="domestic" aria-labelledby="yushang-title-domestic" hidden>
         <div class="yushang-page-heading"><h1 id="yushang-title-domestic">国内源</h1></div>
         <div class="yushang-controls yushang-source-toolbar"><label class="yushang-field yushang-search"><span class="yushang-sr">筛选国内源</span><svg aria-hidden="true"><use href="#yushang-icon-search"/></svg><input id="yushang-domestic-filter" type="search" placeholder="搜索名称或网址" autocomplete="off"></label></div>
-        <p class="yushang-caption yushang-share-note" data-yushang-shared-note hidden>来源配置在个人与服务商视图同步生效，默认不向客户提供。</p>
+        <div class="yushang-presets" data-yushang-shared-note hidden><p id="yushang-domestic-count" class="yushang-caption"></p><button type="button" id="yushang-domestic-presets" class="yushang-button" aria-haspopup="dialog" hidden disabled>启用并共享全部国内源</button></div>
         <div id="yushang-domestic"><p class="yushang-empty">正在读取国内源…</p></div>
       </section>
       <section data-panel="jobs" aria-labelledby="yushang-title-jobs" hidden>
@@ -423,7 +423,7 @@
     <form id="yushang-manage-confirm-form" class="yushang-form">
       <div class="yushang-dialog-heading"><h2 id="yushang-manage-confirm-title">确认操作</h2></div>
       <p id="yushang-manage-confirm-text"></p>
-      <label class="yushang-check yushang-share-consent" id="yushang-source-share-consent-label" hidden><input type="checkbox" id="yushang-source-share-consent" disabled>我确认有权向客户分发此源内容。</label>
+      <label class="yushang-check yushang-share-consent" id="yushang-source-share-consent-label" hidden><input type="checkbox" id="yushang-source-share-consent" disabled>我确认有权向客户提供所选来源的内容。</label>
       <div class="yushang-form-actions"><button type="button" class="yushang-button" id="yushang-manage-confirm-cancel" autofocus>取消</button><button type="submit" class="yushang-button yushang-primary" id="yushang-manage-confirm-submit">确认</button></div>
     </form>
   </dialog>

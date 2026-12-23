@@ -257,7 +257,7 @@
     const yushangAccept = yushangButton(yushangStart ? '启用并切换' : '确认停用',() => void yushangSwitch(yushangAction),yushangStart ? 'yushang-primary' : 'yushang-danger');
     yushangAccept.id = 'yushang-merchant-mode-confirm';
     yushangModal(yushangAction,yushangStart ? '启用客户服务？' : '停用客户服务？',
-      yushangNode('p',yushangStart ? '启用本机客户服务并打开服务商视图。两个视图共用现有采集，客户授权和预警独立；这不是对外开通。' : '只关闭客户业务入口，客户和套餐会保留。请等待客户会话和请求结束，无需暂停采集；个人采集不受影响。'),
+      yushangNode('p',yushangStart ? '两个视图共用一套来源。全新实例的内置来源默认允许提供给已授权客户，包括近 30 天的新闻。请先在「信息源」和「国内源」核对分发权限；启用服务不会自动创建客户。' : '只关闭客户业务入口，客户和套餐会保留。请等待客户会话和请求结束，无需暂停采集；个人采集不受影响。'),
       yushangOps(yushangCancel,yushangAccept));
     yushangCancel.focus();
   }

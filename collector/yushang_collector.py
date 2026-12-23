@@ -1063,7 +1063,8 @@ def _yushang_cli_sources(yushang_args, yushang_path, yushang_default, yushang_ba
         # An explicit custom database without a config keeps the original empty
         # input unless that instance has a saved startup config from the launcher.
         if yushang_args.db is None or os.path.lexists(yushang_local):
-            yushang_bootstrap_feeds(yushang_local, yushang_path, yushang_base, yushang_seed=yushang_args.db is None)
+            yushang_bootstrap_feeds(yushang_local, yushang_path, yushang_base, yushang_seed=yushang_args.db is None,
+                                     yushang_presets=not yushang_args.channel and not yushang_args.once)
             yushang_config = yushang_local
     return yushang_startup_sources(yushang_config, yushang_args.channel)
 

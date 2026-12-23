@@ -393,8 +393,66 @@
       }, !yushangShared, yushangShared);
   }
 
+  function yushangToggleCollection(yushangSource, yushangRevision, yushangDone, yushangFail) {
+    if (!yushangFresh || yushangActionBusy) return;
+    const yushangEnabled = !yushangSource.enabled;
+    const yushangName = yushangText(yushangSource.name);
+    const yushangApply = async () => {
+      if (!yushangFresh || yushangState?.revision !== yushangRevision) {
+        yushangNotify('来源状态已变化，请刷新后重试。', true);
+        return;
+      }
+      const yushangMessage = yushangEnabled ? (yushangState.paused ? '已启用。当前全局暂停，恢复采集后开始抓取。' : '已启用采集。') : '已停用采集。';
+      await yushangMutate('source.toggle', {id:yushangSource.id, enabled:yushangEnabled}, yushangMessage,
+        {revision:yushangRevision, done:yushangDone, fail:yushangFail});
+      if (!yushangFresh || yushangSourceDetails.open) return;
+      const yushangTarget = [...document.querySelectorAll('[data-yushang-toggle]')].find(yushangNode => yushangNode.dataset.yushangToggle === yushangSource.id);
+      if (yushangTarget && !yushangTarget.closest('[hidden]')) yushangTarget.focus({preventScroll:true});
+    };
+    if (!yushangEnabled && yushangSource.customer_shared) {
+      yushangAskManage('停用采集并撤回共享？', `「${yushangName}」将停止采集，已授权客户也将无法再读取此源。重新启用采集不会自动恢复共享。`, '停用并撤回', yushangApply, true);
+    } else if (yushangEnabled && yushangSource.kind === 'channel') {
+      yushangAskManage('启用采集？', `请确认可访问「${yushangName}」。本次仅启用采集，不改变客户共享权限。`, '启用采集', yushangApply);
+    } else void yushangApply();
+  }
+
+  function yushangPresetActions(yushangId, yushangDomestic, yushangScope) {
+    const yushangRows = yushangScope.filter(yushangRow => yushangRow.builtin === true);
+    const yushangButton = yushangGet(`${yushangId}-presets`);
+    const yushangLabel = yushangDomestic ? '国内源' : '基础源';
+    const yushangPending = yushangRows.filter(yushangRow => !yushangRow.enabled || !yushangRow.customer_shared);
+    const yushangActive = yushangScope.filter(yushangRow => yushangRow.enabled).length;
+    const yushangShared = yushangScope.filter(yushangRow => yushangRow.customer_shared).length;
+    yushangGet(`${yushangId}-count`).textContent = `已启用 ${yushangActive}/${yushangScope.length} · 允许向客户提供 ${yushangShared} 个。${yushangState.paused ? '当前采集已暂停。' : ''}仅向已授权客户提供，请核对分发权限。`;
+    yushangButton.hidden = !yushangSharedCollection() || !yushangPending.length;
+    yushangButton.dataset.sourceAction = '';
+    yushangButton.dataset.blocked = String(yushangButton.hidden);
+    yushangButton.disabled = yushangButton.hidden || !yushangFresh || yushangActionBusy;
+    const yushangRevision = yushangState.revision;
+    yushangButton.onclick = () => {
+      if (yushangButton.hidden || yushangButton.disabled) return;
+      const yushangNames = yushangPending.map(yushangRow => yushangRow.name).join('、');
+      yushangAskManage(`启用并共享全部${yushangLabel}？`, `按本页全部内置来源处理，不限于搜索结果。将补开：${yushangNames}。已授权客户可读相关来源近 30 天及后续的新闻与标注。不会启用客户服务或新增客户。`, '启用并共享', async () => {
+        if (!yushangFresh || !yushangSharedCollection() || yushangState.revision !== yushangRevision) {
+          yushangNotify('来源状态已变化，请刷新后重新确认。', true); return;
+        }
+        await yushangMutate('source.presets', {kind:yushangDomestic ? 'channel' : 'rss', confirm:true}, `已启用并共享全部${yushangLabel}。${yushangState.paused ? '请恢复采集后开始抓取。' : ''}`, {revision:yushangRevision});
+      }, false, true);
+    };
+  }
+
   function yushangSourceActions(yushangSource, yushangShowEdit = false) {
     const yushangActions = yushangEl('div', 'yushang-actions yushang-source-actions');
+    if (yushangShowEdit) {
+      const yushangRevision = yushangState.revision;
+      const yushangToggle = yushangSourceAction(yushangSource.enabled ? '停用采集' : '启用采集',
+        () => yushangToggleCollection(yushangSource, yushangRevision), `yushang-source-toggle${yushangSource.enabled ? '' : ' yushang-primary'}`);
+      yushangToggle.dataset.yushangToggle = yushangSource.id;
+      yushangToggle.dataset.rowControl = `toggle:${yushangSource.id}`;
+      yushangToggle.setAttribute('aria-label', `${yushangToggle.textContent}：${yushangSource.name}`);
+      yushangToggle.setAttribute('aria-pressed', String(yushangSource.enabled));
+      yushangActions.append(yushangToggle);
+    }
     if (yushangShowEdit && yushangSharedCollection()) {
       yushangActions.classList.add('yushang-source-sharing-actions');
       yushangActions.append(yushangSourceShareControl(yushangSource));
@@ -454,10 +512,8 @@
         yushangRun('source.remove', { id: yushangSource.id }, '已移除来源。');
       }, 'yushang-quiet yushang-danger'));
       yushangActions.append(yushangSourceAction(yushangSource.enabled ? '停用' : '启用', () => {
-        if (!yushangSource.enabled && yushangSource.kind === 'channel' && !window.confirm(`启用「${yushangSource.name}」？请确认已核对站点使用条件。${yushangCollectionImpact()}`)) return;
-        if (yushangSource.enabled && yushangSharedCollection() && !window.confirm(`停用「${yushangSource.name}」？${yushangCollectionImpact()}`)) return;
-        const yushangEnabled = !yushangSource.enabled;
-        yushangRun('source.save', yushangSourceFields(yushangSource, yushangEnabled), yushangEnabled ? '来源已启用。' : '来源已停用。');
+        yushangToggleCollection(yushangSource, yushangRevision, () => yushangSourceDetails.close(),
+          yushangMessage => { yushangError.textContent = yushangMessage; yushangError.hidden = false; });
       }));
     }
     yushangActions.append(yushangCollect);
@@ -472,6 +528,7 @@
       const yushangRoot = yushangGet(yushangId);
       const yushangQuery = yushangGet(yushangDomestic ? 'domestic-filter' : 'source-filter').value.trim().toLowerCase();
       const yushangScope = yushangState.sources.filter((yushangSource) => (yushangSource.kind === 'channel') === yushangDomestic);
+      yushangPresetActions(yushangId, yushangDomestic, yushangScope);
       const yushangMatches = yushangScope.filter((yushangSource) => [yushangSource.name, yushangSource.url, yushangSource.kind, yushangSource.category, yushangSource.adapter, yushangKinds[yushangSource.kind]].join(' ').toLowerCase().includes(yushangQuery));
       if (!yushangMatches.length) {
         yushangRoot.replaceChildren(yushangEmpty(yushangScope.length ? '未找到符合筛选条件的来源。' : yushangDomestic ? '此实例未报告任何国内固定来源。' : '暂无来源。可添加订阅，或在「信息源包」中导入。'));
@@ -693,14 +750,16 @@
         return;
       }
     } else {
-      if (yushangSource.kind === 'channel' && yushangEnabled && !yushangSource.enabled && !window.confirm(`启用「${yushangSource.name}」？请确认已核对站点使用条件。${yushangCollectionImpact()}`)) return;
       yushangFields = yushangSourceFields(yushangSource, yushangEnabled, yushangPeriod);
     }
-    void yushangMutate('source.save', yushangFields, '来源配置已保存。', {
-      revision: yushangRevision,
-      done: () => yushangSourceDialog.close(),
-      fail: yushangEditorError
+    const yushangSave = () => yushangMutate('source.save', yushangFields, '来源配置已保存。', {
+      revision: yushangRevision, done: () => yushangSourceDialog.close(), fail: yushangEditorError
     });
+    if (yushangSource?.kind === 'channel' && yushangEnabled && !yushangSource.enabled) {
+      yushangAskManage('启用采集？', `请确认可访问「${yushangSource.name}」。本次仅启用采集，不改变客户共享权限。`, '启用采集', yushangSave);
+    } else if (!yushangEnabled && yushangSource?.customer_shared) {
+      yushangAskManage('停用采集并撤回共享？', `「${yushangSource.name}」将停止采集并撤回客户权限。重新启用采集不会自动恢复共享。`, '停用并撤回', yushangSave, true);
+    } else void yushangSave();
   });
 
   yushangGet('add-source').addEventListener('click', () => yushangOpenEditor(null));

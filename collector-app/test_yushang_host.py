@@ -101,7 +101,9 @@ class YushangTestHost(unittest.TestCase):
         self.assertIn(b'Antitone',self.yushang_call('/admin'));self.assertIn(b'Antitone',self.yushang_call('/docs'))
         yushang_state=self.yushang_call('/admin/api/state')
         self.assertEqual(len([yushang_item for yushang_item in yushang_state['sources'] if yushang_item['enabled'] and yushang_item['kind']=='rss']),6)
-        self.assertFalse(any(yushang_item['enabled'] for yushang_item in yushang_state['sources'] if yushang_item['kind']=='channel'))
+        self.assertEqual(sum(yushang_item['enabled'] and yushang_item['kind']=='channel' for yushang_item in yushang_state['sources']),6)
+        self.assertTrue(all(yushang_item['builtin'] and yushang_item['shareable'] and yushang_item['customer_shared'] for yushang_item in yushang_state['sources']))
+        self.assertFalse(self.yushang_call('/admin/api/merchant')['workspace']['running'])
         self.assertFalse(self.yushang_call('/admin/api/keys')['lan']);self.yushang_call('/v1/news',401)
         self.yushang_call('/admin/api/keys',403,{'action':'create','name':'test'})
         for yushang_cmd,yushang_status in [('status','paused'),('resume','ready'),('pause','paused')]:
@@ -121,6 +123,33 @@ class YushangTestHost(unittest.TestCase):
         yushang_b=self.yushang_launch();self.yushang_port=self.yushang_event(yushang_b,'paused')['port']
         self.yushang_call('/v1/news',yushang_key=yushang_key);self.assertEqual(len(self.yushang_call('/admin/api/keys')['items']),1)
         self.assertNotIn(yushang_key.encode(),(self.yushang_base/'state/news.sqlite3').read_bytes())
+
+    def test_yushang_preset_controls_persist(self):
+        yushang_first=self.yushang_launch();self.yushang_port=self.yushang_event(yushang_first,'paused')['port']
+        def yushang_state():return self.yushang_call('/admin/api/state')
+        def yushang_do(yushang_action,yushang_result=200,**yushang_fields):
+            yushang_now=yushang_state()
+            return self.yushang_call('/admin/api/action',yushang_result,dict(action=yushang_action,revision=yushang_now['revision'],**yushang_fields),yushang_csrf=yushang_now['csrf'])
+        def yushang_pair(yushang_key):
+            yushang_item=next(yushang_row for yushang_row in yushang_state()['sources'] if yushang_row['id']==yushang_key)
+            return yushang_item['enabled'],yushang_item['customer_shared']
+        yushang_do('source.toggle',id='sina',enabled=False)
+        yushang_do('source.share',id='cninfo',shared=False,confirm=True)
+        yushang_do('source.toggle',400,id='nbs',enabled=1)
+        yushang_do('source.presets',400,kind='channel',confirm=False)
+        yushang_do('source.presets',400,kind='file',confirm=True)
+        yushang_do('source.save',name='仅供自己',url='https://example.org/feed.xml',enabled=False)
+        self.assertEqual(yushang_pair('sina'),(False,False));self.assertEqual(yushang_pair('cninfo'),(True,False))
+        yushang_first.stdin.close();self.assertEqual(yushang_first.wait(18),0)
+        yushang_again=self.yushang_launch();self.yushang_port=self.yushang_event(yushang_again,'paused')['port']
+        self.assertEqual(yushang_pair('sina'),(False,False));self.assertEqual(yushang_pair('cninfo'),(True,False))
+        yushang_do('source.toggle',id='sina',enabled=True)
+        self.assertEqual(yushang_pair('sina'),(True,False))
+        yushang_do('source.presets',kind='channel',confirm=True);yushang_do('source.presets',kind='rss',confirm=True)
+        yushang_rows=yushang_state()['sources']
+        self.assertEqual(len(yushang_rows),13);self.assertEqual(sum(yushang_i['customer_shared'] for yushang_i in yushang_rows),12)
+        self.assertTrue(all(yushang_i['enabled']==yushang_i['customer_shared']==yushang_i['builtin'] for yushang_i in yushang_rows))
+        self.assertTrue(yushang_state()['paused']);self.assertFalse(self.yushang_call('/admin/api/merchant')['workspace']['running'])
 
     def test_yushang_pending_blocks(self):
         yushang_root=self.yushang_base/'state';yushang_root.mkdir(mode=0o700);yushang_versions=yushang_root/'releases';yushang_versions.mkdir(mode=0o700)
